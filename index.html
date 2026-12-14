@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calc Games</title>
+<meta name="description" content="Classroom games for QSCI 190, 291 and 292 at the University of Washington, organised by module.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F3F6EC;--grid:#DCE6D0;--rule:#9FAE98;--margin:#E07A70;--ink:#1B2440;--ink2:#46506B;--teal:#0B7A75;--hi:#FFE45C;
+--head:"Barlow Condensed","Arial Narrow",sans-serif;--body:"STIX Two Text",Cambria,Georgia,serif}
+*{box-sizing:border-box}
+html{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+body{margin:0;color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.55;position:relative;min-height:100vh;padding:0 20px 0 64px}
+body::before{content:"";position:absolute;top:0;bottom:0;left:44px;width:2px;background:var(--margin);opacity:.7}
+@media (max-width:700px){body{padding:0 12px 0 22px}body::before{left:8px}}
+.page{max-width:860px;padding:36px 0 64px}
+h1{font:700 clamp(56px,10vw,96px)/.9 var(--head);margin:0;letter-spacing:-.005em}
+.lede{max-width:60ch;margin:14px 0 0;font-size:19px}
+nav.toc{margin:26px 0 0;padding:10px 0;border-top:3px double var(--ink);border-bottom:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:6px 28px}
+nav.toc a{font:600 21px var(--head);color:var(--ink);text-decoration:none;border-bottom:3px solid transparent}
+nav.toc a:hover{border-bottom-color:var(--teal)}
+nav.toc span{color:var(--ink2);font:400 17px var(--body);margin-left:6px}
+section.course{margin-top:56px}
+.course h2{font:700 44px/1 var(--head);margin:0;padding-bottom:8px;border-bottom:3px double var(--ink)}
+.course h2 small{display:block;font:400 20px var(--body);color:var(--ink2);margin-top:4px}
+.module{margin-top:26px}
+.module h3{font:600 25px/1.15 var(--head);margin:0 0 4px;display:flex;align-items:baseline;gap:12px}
+.module h3 .topic{font:italic 400 18px var(--body);color:var(--ink2)}
+ul.games{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+ul.games li{display:grid;grid-template-columns:1fr auto;gap:2px 20px;padding:10px 0 11px;border-bottom:1px dashed var(--rule)}
+ul.games a{font-weight:700;font-size:20px;color:var(--ink);text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:4px;text-decoration-thickness:2px}
+ul.games a:hover{text-decoration-color:var(--teal);color:var(--teal)}
+ul.games .kind{font:600 17px var(--head);color:var(--teal);text-align:right;white-space:nowrap}
+ul.games p{grid-column:1/-1;margin:0;color:var(--ink2);font-size:17px;max-width:68ch}
+.empty{color:var(--ink2);font-style:italic;margin:0;padding:8px 0;border-top:1px solid var(--rule)}
+@media (max-width:560px){ul.games li{grid-template-columns:1fr}ul.games .kind{text-align:left}}
+footer{margin-top:56px;padding-top:12px;border-top:1px solid var(--rule);font-size:16px;color:var(--ink2);max-width:68ch}
+a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+</style>
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Calc Games</h1>
+    <p class="lede">Classroom games for quantitative science at the UW College of the Environment, filed by course and module. They run in a browser with no login. One laptop per group works best.</p>
+    <nav class="toc" aria-label="Courses">
+      <a href="#qsci190">QSCI 190<span>Precalculus</span></a>
+      <a href="#qsci291">QSCI 291<span>Calculus 1</span></a>
+      <a href="#qsci292">QSCI 292<span>Calculus 2</span></a>
+    </nav>
+  </header>
+
+  <section class="course" id="qsci190">
+    <h2>QSCI 190<small>Precalculus for Environmental Science</small></h2>
+    <div class="module"><h3>Intro</h3><p class="empty">No review games yet.</p></div>
+    <div class="module"><h3>Module 1</h3><p class="empty">No games yet.</p></div>
+    <div class="module"><h3>Module 2</h3><p class="empty">No games yet.</p></div>
+    <div class="module"><h3>Module 3</h3>
+      <ul class="games">
+        <li><a href="games/rewild-rottnest-island.html">Rewild Rottnest Island</a><span class="kind">Test 3 review</span><p>Restore quokka habitat in eight stages: exponential models, half-life, logarithms, pH, rational functions and arc length.</p></li>
+      </ul>
+    </div>
+    <div class="module"><h3>Module 4</h3>
+      <ul class="games">
+        <li><a href="games/clinometer-field-day.html">Clinometer Field Day</a><span class="kind">Session 1</span><p>Measure trees, find where to stand when your clinometer wobbles, and survey from a drone. Right-triangle trigonometry.</p></li>
+        <li><a href="games/wind-vectors.html">Wind Vectors</a><span class="kind">Session 2</span><p>Predict which way the wind's parts point, find its twins, and see why u² + v² always gives the wind speed. The unit circle and identities.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="course" id="qsci291">
+    <h2>QSCI 291<small>Environmental Calculus</small></h2>
+    <div class="module"><h3>Intro</h3>
+      <ul class="games">
+        <li><a href="games/redback-raid.html?mode=pre">Redback Raid</a><span class="kind">Precalc review</span><p>Spiders drop from the rafters and every reload costs a question: exponents, function notation, composition, lines, factoring, logs, domains and rates of change.</p></li>
+      </ul>
+    </div>
+    <div class="module"><h3>Module 1 <span class="topic">Rates of change and the derivative</span></h3>
+      <ul class="games">
+        <li><a href="games/bowlers-run-up.html">The Bowler's Run-Up</a><p>Time a fast bowler between two moments, shrink the window, and build the derivative from the limit definition.</p></li>
+        <li><a href="games/murray-river-gauge.html">Murray River Gauge</a><p>Zoom in on a river gauge. Smooth points straighten out; corners, cusps and jumps never do.</p></li>
+        <li><a href="games/shark-dive-profiles.html">Shark Dive Profiles</a><p>Trace a tagged shark's vertical speed from its dive, match f to f′, and say derivatives in words with units.</p></li>
+      </ul>
+    </div>
+    <div class="module"><h3>Module 2 <span class="topic">Derivative rules</span></h3>
+      <ul class="games">
+        <li><a href="games/bakehouse-rules.html">The Bakehouse Rules</a><p>Read each expression like a recipe to pick the rule, then product, quotient, exponential and log rules in a country bakery.</p></li>
+        <li><a href="games/croc-chain-rule.html">Croc Chain Reaction</a><p>The sun warms the billabong and the warm water speeds up the croc. Linked rates multiply.</p></li>
+        <li><a href="games/orb-weaver.html">The Orb Weaver</a><p>Slopes on a spider's web: curves that aren't functions still have tangent lines.</p></li>
+      </ul>
+    </div>
+    <div class="module"><h3>Module 3 <span class="topic">Applications of derivatives</span></h3>
+      <ul class="games">
+        <li><a href="games/roo-mob-sign-charts.html">Roo Mob Sign Charts</a><p>Build a sign chart before you see the graph, then sketch a curve from signs alone.</p></li>
+        <li><a href="games/cane-toad-front.html">The Cane Toad Front</a><p>When did the invasion spread fastest? Read speeding up and slowing down from the bend of a curve.</p></li>
+        <li><a href="games/bondi-asymptotes.html">Bondi Asymptotes</a><p>The price of a perfectly clean beach, and a shark that can only eat so fast.</p></li>
+        <li><a href="games/station-291-outbreak.html">Station 291 Outbreak</a><span class="kind">Test 3 review</span><p>Five scientists, five theories, one outbreak. Sign charts, concavity, rational functions and a hand-drawn curve sketch.</p></li>
+      </ul>
+    </div>
+    <div class="module"><h3>Module 4 <span class="topic">Optimisation</span></h3>
+      <ul class="games">
+        <li><a href="games/thanksgiving-plate.html">The Thanksgiving Plate</a><span class="kind">Module opener</span><p>Load a plate, then a budget, then savoury against sweet. Find your objective, meet your constraints, and watch the peak appear where the slope hits zero.</p></li>
+        <li><a href="games/dingo-fence-paddock.html">Paddock on the Dingo Fence</a><p>Separate the objective from the constraint, cut to one variable, and sanity-check the answer.</p></li>
+        <li><a href="games/set-shot.html">The Set Shot</a><p>A defender forces a steeper kick, and a price cap limits a cake stall. When the best answer sits at an endpoint.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="course" id="qsci292">
+    <h2>QSCI 292<small>Environmental Calculus 2</small></h2>
+    <div class="module"><h3>Intro</h3>
+      <ul class="games">
+        <li><a href="games/redback-raid.html?mode=calc">Redback Raid</a><span class="kind">Calc 1 review</span><p>Spiders drop from the rafters and every reload costs a question: derivative rules, tangent lines, critical points and concavity, plus some precalc.</p></li>
+      </ul>
+    </div>
+    <div class="module"><h3>Module 1 <span class="topic">Riemann sums, the definite integral and the FTC</span></h3>
+      <ul class="games">
+        <li><a href="games/warragamba-inflow.html">Warragamba Inflow</a><p>Storm water pours into Sydney's biggest dam. The area under a rate curve is the total.</p></li>
+        <li><a href="games/tiger-shark-tracker.html">Tiger Shark Tracker</a><p>Estimate a shark's distance from its speed log. Which estimates run high, which run low, and how fast the error shrinks.</p></li>
+        <li><a href="games/rain-gauge-ledger.html">The Rain Gauge Ledger</a><p>Add months, reverse limits, scale and bound integrals of Darwin's wet-season rain.</p></li>
+        <li><a href="games/termite-mound.html">The Termite Mound</a><p>A family of growth curves, and the one survey point that picks out yours.</p></li>
+        <li><a href="games/run-rate.html">Run Rate</a><p>Build a cricket innings total from its run rate. The slope of A(x) is the rate at x.</p></li>
+      </ul>
+    </div>
+    <div class="module"><h3>Module 2 <span class="topic">Techniques of integration</span></h3>
+      <ul class="games">
+        <li><a href="games/snake-catcher.html">The Snake Catcher's Toolkit</a><p>Spot the tool before you start: substitution, parts or partial fractions, then use it.</p></li>
+      </ul>
+    </div>
+    <div class="module"><h3>Module 3 <span class="topic">Applications of integration</span></h3>
+      <ul class="games">
+        <li><a href="games/tour-van.html">The Tour Van</a><p>A pub-rock band forgets the amp, and a mangrove creek fills and drains. Signed area versus the odometer.</p></li>
+        <li><a href="games/festival-crowd.html">Festival Main Stage</a><p>Find the one steady crowd size that matches the whole evening, and when the crowd actually hits it.</p></li>
+        <li><a href="games/koala-ledger.html">The Koala Ledger</a><p>Births against deaths: where the curves cross, the net change, and the total gap.</p></li>
+      </ul>
+    </div>
+    <div class="module"><h3>Module 4 <span class="topic">Differential equations</span></h3>
+      <ul class="games">
+        <li><a href="games/billabong-slope-field.html">Billabong Slope Field</a><p>Drop a starting temperature and follow the slopes. Match fields to equations and step through by hand.</p></li>
+        <li><a href="games/bilby-phase-line.html">Bilby Comeback</a><p>Release bilbies above or below a tipping point. Phase lines show which equilibria hold.</p></li>
+        <li><a href="games/meat-pie-cooling.html">Pie, Rabbits and Coffee</a><p>Solve for a cooling meat pie, the 1859 rabbit plague and caffeine's half-life.</p></li>
+        <li><a href="games/barramundi-harvest.html">Barramundi Harvest</a><p>Raise the fishing quota until the equilibria merge and the stock collapses.</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>Progress in each game is saved in the browser on this device only. Use the game's reset before handing the laptop to the next group.</footer>
+</div>
+</body>
+</html>
