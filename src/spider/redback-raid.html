@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Redback Raid</title>
+<meta name="description" content="Arcade review: spiders drop from the rafters, and every reload costs a maths question. Precalc review for Calc 1, or Calc 1 derivatives review. QSCI 190/291.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F3F6EC;--grid:#DCE6D0;--rule:#9FAE98;--margin:#E07A70;--ink:#1B2440;--ink2:#46506B;--teal:#0B7A75;--red:#C0392B;--hi:#FFE45C;--note:#FFF3AE;
+--head:"Barlow Condensed","Arial Narrow",sans-serif;--body:"STIX Two Text",Cambria,Georgia,serif}
+*{box-sizing:border-box}
+html{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+body{margin:0;color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.5;position:relative;min-height:100vh;padding:0 20px 0 64px}
+body::before{content:"";position:absolute;top:0;bottom:0;left:44px;width:2px;background:var(--margin);opacity:.7;pointer-events:none}
+@media (max-width:700px){body{padding:0 12px 0 22px}body::before{left:8px}}
+.wrap{max-width:1140px;margin:0 auto}
+header{padding:22px 0 0}
+header .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;border-bottom:3px double var(--ink);padding-bottom:10px}
+.back{color:var(--ink2);font-size:15px;text-decoration:underline;text-underline-offset:3px}
+h1{font-family:var(--head);font-weight:700;font-size:46px;line-height:1;margin:4px 0 0}
+h2{font-family:var(--head);font-weight:700;font-size:32px;line-height:1.1;margin:0 0 8px}
+h3{font-family:var(--head);font-weight:600;font-size:23px;line-height:1.15;margin:0 0 6px}
+.hud{display:flex;gap:18px;flex-wrap:wrap;align-items:baseline;font-variant-numeric:tabular-nums}
+.hud span{font:600 18px var(--head);color:var(--ink2)}.hud b{font:600 26px var(--body);color:var(--ink);margin-left:4px}
+.hudbtn{font:15px var(--body);background:none;border:0;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;padding:0}
+main{padding:24px 0 48px}
+.game{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);gap:22px;align-items:start}
+@media (max-width:900px){.game{grid-template-columns:1fr}}
+.card{background:#fff;border:1px solid var(--rule);border-radius:2px;padding:16px 18px}
+canvas{width:100%;display:block;background:#18213D;touch-action:none}
+.pad{display:none;gap:10px;margin-top:10px}
+.pad button{flex:1;font:700 22px var(--head);padding:12px 0;border-radius:3px;border:2px solid var(--ink);background:#fff;color:var(--ink);user-select:none;-webkit-user-select:none}
+.pad .fire{background:var(--ink);color:#fff}
+@media (hover:none),(max-width:900px){.pad{display:flex}}
+.keys{font-size:14px;color:var(--ink2);margin:8px 0 0}
+button{font:inherit;cursor:pointer}
+.btn{border:2px solid var(--ink);border-radius:3px;padding:8px 16px;font-weight:700;background:var(--ink);color:#fff}
+.btn:hover:not(:disabled){background:var(--teal);border-color:var(--teal)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.ammo{display:flex;gap:4px;align-items:center;margin:4px 0 12px;flex-wrap:wrap}
+.ammo i{width:12px;height:24px;border:2px solid var(--ink);background:var(--teal);display:inline-block}
+.ammo i.empty{background:#fff;border-color:var(--rule)}
+.label{font:600 17px var(--head);color:var(--ink2)}
+.qtopic{font:600 19px var(--head);color:var(--teal)}
+.qtext{font-size:21px;margin:2px 0 12px;min-height:2.4em}
+.opts{display:grid;gap:4px}
+.opt{display:flex;gap:12px;align-items:baseline;text-align:left;border:0;background:none;padding:6px 6px;font-size:20px;color:var(--ink);border-radius:2px}
+.opt:hover:not(:disabled){background:rgba(11,122,117,.08)}
+.opt .k{flex:none;width:24px;height:24px;border:2px solid var(--ink);border-radius:2px;font:700 15px/20px var(--body);text-align:center;transform:translateY(3px)}
+.opt.right{font-weight:700;background:linear-gradient(transparent 10%,var(--hi) 10%,var(--hi) 90%,transparent 90%)}
+.opt.right .k{border-color:var(--teal);color:var(--teal)}
+.opt.wrong{color:var(--red);text-decoration:line-through;text-decoration-thickness:2px}
+.opt.wrong .k{border-color:var(--red)}
+.fb{min-height:1.4em;margin-top:10px;font-size:17px}
+.fb.ok{font-weight:700}.fb.ok mark{background:var(--hi);color:inherit;padding:0 4px}
+.fb.no{color:var(--red)}
+.fb .ex{display:block;color:var(--ink);margin-top:3px}
+.reload{border-left:4px solid var(--red);padding:4px 10px;font-weight:700;color:var(--red);margin-bottom:10px}
+.hidden{display:none!important}
+.start{max-width:820px;margin:0 auto}
+.lede{max-width:68ch;font-size:19px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:18px 0}
+@media (max-width:700px){.modes{grid-template-columns:1fr}}
+.mode{display:flex;flex-direction:column;justify-content:flex-start;align-items:flex-start;border:2px solid var(--ink);border-radius:3px;padding:14px 16px;text-align:left;background:#fff;color:var(--ink)}
+.mode:hover{border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.mode.rec{box-shadow:inset 0 0 0 3px var(--hi)}
+.mode h3{margin:0 0 4px}.mode p{margin:0;font-size:16px;color:var(--ink2)}
+.mode .best{font-size:15px;color:var(--teal);margin-top:8px;font-weight:700}
+.mode .tag{display:inline-block;background:var(--hi);font-size:14px;font-weight:700;padding:0 6px;margin-bottom:6px}
+.toggle{display:flex;flex-direction:column;align-items:flex-start;gap:2px;margin:4px 0 10px}
+.chip{position:relative;border:0;background:none;padding:4px 6px 4px 32px;color:var(--ink);font-size:17px}
+.chip::before{content:"";position:absolute;left:4px;top:6px;width:16px;height:16px;border:2px solid var(--ink);border-radius:50%;background:#fff}
+.chip[aria-pressed=true]{font-weight:700}.chip[aria-pressed=true]::before{background:radial-gradient(var(--ink) 40%,#fff 45%)}
+.small{font-size:15px;color:var(--ink2)}
+.gloss{background:var(--note);padding:8px 14px;font-size:16px;margin-top:14px}
+.stats{display:flex;flex-wrap:wrap;margin:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.stat{flex:1 1 120px;padding:8px 12px;border-left:1px solid var(--rule)}.stat:first-child{border-left:0;padding-left:0}
+.stat .k{font:600 15px var(--head);color:var(--ink2)}.stat .v{font:600 24px var(--body)}
+.review{list-style:none;padding:0;margin:8px 0}
+.review li{border-top:1px dashed var(--rule);padding:10px 0}
+.review .t{font:600 16px var(--head);color:var(--teal)}
+table.topics{border-collapse:collapse;width:100%;font-size:17px}
+table.topics td,table.topics th{padding:4px 8px;border-bottom:1px solid var(--grid);text-align:left}
+table.topics th{font:600 17px var(--head);border-bottom:2px solid var(--ink)}
+button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.starthead{display:grid;grid-template-columns:1fr 170px;gap:16px;align-items:start}
+.hero{margin:0;background:#fff;border:1px solid var(--rule);padding:5px;transform:rotate(2deg)}.hero svg{width:100%;display:block}
+@media (max-width:560px){.starthead{grid-template-columns:1fr 110px}}
+.endhead{display:flex;align-items:center;gap:12px}
+.kooka{float:left;margin:-6px 10px 0 -2px;animation:pop .35s ease-out both}.kooka.hmm{animation:none}.endhead .kooka{float:none;margin:0}
+.fb::after{content:"";display:block;clear:both}
+@keyframes pop{0%{transform:scale(.4) rotate(-12deg);opacity:0}70%{transform:scale(1.12) rotate(4deg);opacity:1}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){.kooka{animation:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div><a href="../index.html" class="back">Back to Calc Games</a><h1>Redback Raid</h1></div>
+  <div class="hud hidden" id="hud">
+    <span>Score <b id="score">0</b></span><span>Wave <b id="wave">1</b></span><span>Lives <b id="lives">3</b></span>
+    <button class="hudbtn" id="pauseBtn">Pause</button>
+    <button class="hudbtn" id="quitBtn">End game</button>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <!-- Start screen -->
+  <section id="startScreen" class="start">
+    <div class="card">
+      <div class="starthead"><div><h2>Spiders in the shed</h2><p class="lede">Redbacks and huntsmen are dropping from the rafters. Your bug spray holds a few shots. <b>Every reload costs one maths question.</b> Answer right and you reload; answer wrong and you'll see why, then get another one. Don't let a spider reach the floor.</p></div><figure class="hero" id="heroArt"></figure></div>
+      <div class="modes">
+        <button class="mode" data-mode="pre"><h3>Precalc review</h3><p>The precalc skills Calc 1 leans on: exponents, function notation, composition, lines, factoring, logs, domains, rates of change. No trig.</p><div class="best" id="best-pre"></div></button>
+        <button class="mode" data-mode="calc"><h3>Calc 1 review</h3><p>Derivatives: power rule, polynomials, rewriting, e and ln, product, quotient, simple chain rule, tangent lines, critical points, concavity. Mixed with some precalc. No trig.</p><div class="best" id="best-calc"></div></button>
+      </div>
+      <h3 style="margin-top:6px">When you run out of spray</h3>
+      <div class="toggle" role="group" aria-label="Spider behaviour">
+        <button class="chip" aria-pressed="true" data-pace="arcade">Arcade: they keep coming</button>
+        <button class="chip" aria-pressed="false" data-pace="practice">Practice: they freeze until you reload</button>
+      </div>
+      <p class="keys"><b>Keys:</b> left and right arrows (or A and D) to move, Space to spray, 1–4 to answer, Enter for the next question, P to pause. <b>Touch:</b> buttons under the game, tap answers.</p>
+      <div class="gloss"><b>Aussie words:</b> <b>Redback</b>: a small black Australian spider with a red stripe on its back. <b>Huntsman</b>: a large, flat, long-legged Australian spider; harmless, but it takes two hits here. <b>Shed</b>: a backyard storage building.</div>
+    </div>
+  </section>
+
+  <!-- Game -->
+  <section id="gameScreen" class="game hidden">
+    <div class="card">
+      <canvas id="cv" width="720" height="540" role="img" aria-label="Spiders descending towards your bug spray can"></canvas>
+      <div class="pad"><button id="padL" aria-label="Move left">◀</button><button id="padF" class="fire" aria-label="Spray">Spray</button><button id="padR" aria-label="Move right">▶</button></div>
+      <p class="keys">Arrow keys move. Space sprays. Keys 1 to 4 answer. Enter gives the next question. P pauses.</p>
+    </div>
+    <div class="card" id="panel">
+      <div class="label">Spray left</div>
+      <div class="ammo" id="ammo" aria-label="Ammo"></div>
+      <div class="reload hidden" id="reloadMsg">Out of spray. Answer to reload.</div>
+      <div class="qtopic" id="qtopic"></div>
+      <div class="qtext" id="qtext" aria-live="polite"></div>
+      <div class="opts" id="opts"></div>
+      <div class="fb" id="fb" aria-live="polite"></div>
+      <button class="btn hidden" id="nextQ" style="margin-top:8px">Next question (Enter)</button>
+      <p class="small" style="margin-top:12px">Right answer: +4 shots. Three right in a row: +2 bonus. You can answer ahead to stock up (max 12).</p>
+    </div>
+  </section>
+
+  <!-- End -->
+  <section id="endScreen" class="start hidden">
+    <div class="card">
+      <div class="endhead"><span id="endKooka"></span><h2 id="endTitle">Game over</h2></div>
+      <div class="stats" id="endStats"></div>
+      <h3>By topic</h3>
+      <table class="topics" id="topicTable"></table>
+      <h3 style="margin-top:16px">Questions to look at again</h3>
+      <ul class="review" id="review"></ul>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px"><button class="btn" id="again">Play again</button><button class="btn ghost" id="menu">Change mode</button></div>
+    </div>
+  </section>
+</main>
+
+<script>
+/*QUESTIONS*/
+/*ART*/
+</script>
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const W = 720, H = 540, FLOOR = 470, PY = 505;
+  const cv = $("cv"), ctx = cv.getContext("2d");
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const MAXAMMO = 12, START_AMMO = 4, REFILL = 4;
+  let mode = "pre", pace = "arcade";
+  let st = null;
+
+  // ---------- Question flow ----------
+  let deck = [];
+  function nextTopic() {
+    if (!deck.length) {
+      if (mode === "pre") deck = Object.keys(QB.pre).map((n) => [QB.pre, n]);
+      else deck = Object.keys(QB.calc).map((n) => [QB.calc, n]).concat(QB.shuffle(Object.keys(QB.pre)).slice(0, 6).map((n) => [QB.pre, n])); // about 2/3 calc
+      QB.shuffle(deck);
+      if (st && st.q && deck[0][1] === st.q.topic) deck.push(deck.shift());
+    }
+    return deck.shift();
+  }
+  function newQuestion() {
+    const [bank, name] = nextTopic();
+    const q = QB.make(bank, name);
+    q.order = QB.shuffle(q.options.slice());
+    st.q = q; st.answered = false;
+    $("qtopic").textContent = q.topic;
+    $("qtext").innerHTML = q.q;
+    const box = $("opts"); box.innerHTML = "";
+    q.order.forEach((o, i) => {
+      const b = document.createElement("button");
+      b.className = "opt"; b.innerHTML = `<span class="k">${i + 1}</span><span>${o.t}</span>`;
+      b.onclick = () => answer(i);
+      box.appendChild(b);
+    });
+    $("fb").className = "fb"; $("fb").innerHTML = "";
+    $("nextQ").classList.add("hidden");
+  }
+  function answer(i) {
+    if (!st || st.answered || st.over) return;
+    st.answered = true;
+    const q = st.q, o = q.order[i], btns = $("opts").querySelectorAll("button");
+    btns.forEach((b) => (b.disabled = true));
+    st.asked++;
+    const rec = st.topics[q.topic] || (st.topics[q.topic] = { right: 0, wrong: 0 });
+    if (o.ok) {
+      btns[i].classList.add("right");
+      st.right++; st.streak++; rec.right++;
+      let add = REFILL, bonus = st.streak % 3 === 0 ? 2 : 0;
+      st.ammo = Math.min(MAXAMMO, st.ammo + add + bonus);
+      $("fb").className = "fb ok"; $("fb").innerHTML = ART.kooka("laugh", 54) + `<mark>Reloaded!</mark> +${add + bonus} shots${bonus ? " (streak bonus)" : ""}.`;
+      setTimeout(() => { if (st && !st.over && st.q === q) newQuestion(); }, 650);
+    } else {
+      btns[i].classList.add("wrong");
+      const r = q.order.findIndex((x) => x.ok); btns[r].classList.add("right");
+      st.streak = 0; rec.wrong++;
+      st.missed.push({ topic: q.topic, q: q.q, picked: o.t, right: q.order[r].t, why: o.why || "", explain: q.explain || "" });
+      $("fb").className = "fb no"; $("fb").innerHTML = ART.kooka("hmm", 48) + `Not quite. ${o.why || ""}<span class="ex">${q.explain || ""}</span>`;
+      $("nextQ").classList.remove("hidden");
+    }
+    drawAmmo();
+  }
+  $("nextQ").onclick = () => { if (st && !st.over) newQuestion(); };
+  function drawAmmo() {
+    $("ammo").innerHTML = Array.from({ length: MAXAMMO }, (_, i) => `<i class="${i < st.ammo ? "" : "empty"}"></i>`).join("") + `<span class="small" style="margin-left:6px">${st.ammo}</span>`;
+    $("reloadMsg").classList.toggle("hidden", st.ammo > 0);
+  }
+
+  // ---------- Spiders ----------
+  function makeWave(n) {
+    const cols = Math.min(9, 6 + Math.floor((n - 1) / 2)), rows = Math.min(5, 3 + Math.floor((n - 1) / 2));
+    const sp = [];
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const hunts = r === 0 || (n >= 3 && r === 1 && c % 2 === 0);
+      sp.push({ cx: c * 62, cy: r * 52, type: hunts ? "hunts" : "red", hp: hunts ? 2 : 1, ph: Math.random() * 6, hit: 0 });
+    }
+    st.spiders = sp; st.fx = 60; st.fy = 40 - (rows - 1) * 0; st.dir = 1; st.wave = n;
+    st.vx = 22 + 4 * (n - 1);
+    st.vy = (mode === "pre" ? 1.6 : 1.8) * Math.pow(1.18, n - 1);
+    st.banner = { text: `Wave ${n}`, t: 1.8 };
+    $("wave").textContent = n;
+  }
+  const pos = (s) => [st.fx + s.cx, st.fy + s.cy];
+
+  // ---------- Game state ----------
+  function startGame() {
+    st = { score: 0, lives: 3, ammo: START_AMMO, px: W / 2, shots: [], parts: [], streak: 0, right: 0, asked: 0, topics: {}, missed: [], paused: false, over: false, t: 0, cool: 0, keys: {}, q: null };
+    deck = [];
+    $("startScreen").classList.add("hidden"); $("endScreen").classList.add("hidden");
+    $("gameScreen").classList.remove("hidden"); $("hud").classList.remove("hidden");
+    $("score").textContent = 0; $("lives").textContent = 3; $("pauseBtn").textContent = "Pause";
+    makeWave(1); newQuestion(); drawAmmo();
+    last = performance.now(); requestAnimationFrame(loop);
+  }
+  const acc0 = () => (st && st.asked ? (100 * st.right) / st.asked : 0);
+  function endGame() {
+    if (!st || st.over) return;
+    st.over = true;
+    const key = "calcgames:redback-raid:best:" + mode;
+    let best = 0; try { best = +(localStorage.getItem(key) || 0); if (st.score > best) localStorage.setItem(key, st.score); } catch (e) {}
+    $("gameScreen").classList.add("hidden"); $("hud").classList.add("hidden"); $("endScreen").classList.remove("hidden");
+    $("endKooka").innerHTML = ART.kooka(acc0() >= 70 ? "cheer" : "hmm", 72);
+    $("endTitle").textContent = st.lives > 0 ? "You called it a day" : "The spiders took the shed";
+    const acc = st.asked ? Math.round((100 * st.right) / st.asked) : 0;
+    $("endStats").innerHTML = [["Score", st.score + (st.score > best ? " (new best!)" : "")], ["Wave reached", st.wave], ["Questions right", `${st.right} of ${st.asked}`], ["Accuracy", acc + "%"]].map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}</div></div>`).join("");
+    const rows = Object.entries(st.topics).sort((a, b) => b[1].wrong - a[1].wrong || a[0].localeCompare(b[0]));
+    $("topicTable").innerHTML = rows.length ? `<tr><th>Topic</th><th>Right</th><th>Wrong</th></tr>` + rows.map(([t, r]) => `<tr><td>${t}</td><td>${r.right}</td><td style="color:${r.wrong ? "var(--warn)" : "inherit"};font-weight:${r.wrong ? 700 : 400}">${r.wrong}</td></tr>`).join("") : `<tr><td class="small">No questions answered.</td></tr>`;
+    $("review").innerHTML = st.missed.length ? st.missed.map((m) => `<li><div class="t">${m.topic}</div><div>${m.q}</div><div class="small">You picked <span style="color:var(--warn)">${m.picked}</span>. Answer: <b style="color:var(--sage)">${m.right}</b>. ${m.explain}</div></li>`).join("") : `<li>Nothing missed. Clean sweep.</li>`;
+    window.scrollTo({ top: 0 });
+  }
+  function showMenu() {
+    $("heroArt").innerHTML = ART.draw("redback");
+    st = null;
+    ["gameScreen", "endScreen"].forEach((id) => $(id).classList.add("hidden")); $("hud").classList.add("hidden");
+    $("startScreen").classList.remove("hidden");
+    const want = new URLSearchParams(location.search).get("mode");
+    document.querySelectorAll(".mode").forEach((el) => { el.classList.toggle("rec", el.dataset.mode === want); const t = el.querySelector(".tag"); if (t) t.remove(); if (el.dataset.mode === want) el.insertAdjacentHTML("afterbegin", '<span class="tag">Suggested for this course</span>'); });
+    ["pre", "calc"].forEach((m) => { let b = 0; try { b = +(localStorage.getItem("calcgames:redback-raid:best:" + m) || 0); } catch (e) {} $("best-" + m).textContent = b ? `Best score on this device: ${b}` : ""; });
+  }
+
+  // ---------- Loop ----------
+  let last = 0;
+  function loop(now) {
+    if (!st || st.over) return;
+    const dt = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!st.paused) update(dt);
+    render();
+    requestAnimationFrame(loop);
+  }
+  function fire() {
+    if (!st || st.paused || st.over || st.cool > 0) return;
+    if (st.ammo <= 0) { st.flashEmpty = 0.6; return; }
+    st.ammo--; st.cool = 0.22; st.shots.push({ x: st.px, y: PY - 28 }); drawAmmo();
+  }
+  function update(dt) {
+    st.t += dt; st.cool = Math.max(0, st.cool - dt);
+    if (st.banner) { st.banner.t -= dt; if (st.banner.t <= 0) st.banner = null; }
+    if (st.flashEmpty) st.flashEmpty = Math.max(0, st.flashEmpty - dt);
+    const sp = 300;
+    if (st.keys.left) st.px -= sp * dt;
+    if (st.keys.right) st.px += sp * dt;
+    st.px = Math.max(24, Math.min(W - 24, st.px));
+    if (st.keys.fire) fire();
+    // shots
+    st.shots.forEach((s) => (s.y -= 460 * dt));
+    st.shots = st.shots.filter((s) => s.y > -10);
+    // spiders move (frozen in practice mode while out of ammo, and during the wave banner)
+    const frozen = (pace === "practice" && st.ammo === 0) || st.banner;
+    if (!frozen && st.spiders.length) {
+      st.fx += st.dir * st.vx * dt; st.fy += st.vy * dt;
+      const xs = st.spiders.map((s) => pos(s)[0]);
+      if (Math.max(...xs) > W - 30 && st.dir > 0) { st.dir = -1; st.fy += 8; }
+      if (Math.min(...xs) < 30 && st.dir < 0) { st.dir = 1; st.fy += 8; }
+    }
+    st.spiders.forEach((s) => { s.ph += dt * (frozen ? 1 : 6); s.hit = Math.max(0, s.hit - dt); });
+    // collisions
+    st.shots.forEach((sh) => {
+      for (const s of st.spiders) {
+        const [x, y] = pos(s), r = s.type === "hunts" ? 18 : 14;
+        if (!sh.dead && Math.hypot(sh.x - x, sh.y - y) < r + 4) {
+          sh.dead = true; s.hp--; s.hit = 0.25;
+          if (s.hp <= 0) { s.dead = true; st.score += s.type === "hunts" ? 25 * st.wave : 10 * st.wave; burst(x, y, s.type === "hunts" ? "#8A6A43" : "#C2272D"); }
+          break;
+        }
+      }
+    });
+    st.shots = st.shots.filter((s) => !s.dead);
+    st.spiders = st.spiders.filter((s) => !s.dead);
+    // spiders reaching the floor
+    st.spiders.forEach((s) => { const [x, y] = pos(s); if (y > FLOOR) { s.dead = true; st.lives--; st.bite = 0.5; burst(x, y, "#C0392B"); } });
+    st.spiders = st.spiders.filter((s) => !s.dead);
+    if (st.bite) st.bite = Math.max(0, st.bite - dt);
+    st.parts.forEach((p) => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; p.t -= dt; });
+    st.parts = st.parts.filter((p) => p.t > 0);
+    $("score").textContent = st.score; $("lives").textContent = st.lives;
+    if (st.lives <= 0) return endGame();
+    if (!st.spiders.length) { st.ammo = Math.min(MAXAMMO, st.ammo + 2); drawAmmo(); makeWave(st.wave + 1); }
+  }
+  function burst(x, y, c) { if (reduce) return; for (let i = 0; i < 14; i++) { const a = Math.random() * 6.28, v = 60 + Math.random() * 120; st.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, t: 0.5 + Math.random() * 0.3, c }); } }
+
+  // ---------- Drawing ----------
+  function spider(x, y, type, ph, hit) {
+    const big = type === "hunts", r = big ? 11 : 9, legL = big ? 26 : 15;
+    ctx.save(); ctx.translate(x, y);
+    // silk thread
+    ctx.strokeStyle = "rgba(255,255,255,.35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(0, -y + 30); ctx.stroke();
+    ctx.strokeStyle = big ? "#6B4E2E" : "#111"; ctx.lineWidth = big ? 2.6 : 2;
+    for (let side = -1; side <= 1; side += 2) for (let i = 0; i < 4; i++) {
+      const base = (-0.9 + i * 0.6), wig = Math.sin(ph + i * 1.3) * 0.18;
+      const a = base + wig, kx = side * Math.cos(a) * legL * 0.6, ky = Math.sin(a) * legL * 0.6 - 4;
+      const ex = side * Math.cos(a) * legL, ey = Math.sin(a) * legL + (big ? 4 : 6);
+      ctx.beginPath(); ctx.moveTo(side * 3, 0); ctx.lineTo(kx, ky); ctx.lineTo(ex, ey); ctx.stroke();
+    }
+    ctx.fillStyle = hit > 0 ? "#fff" : big ? "#8A6A43" : "#151515";
+    ctx.beginPath(); ctx.ellipse(0, -2, r * 0.6, r * 0.55, 0, 0, 6.29); ctx.fill(); // head
+    ctx.beginPath(); ctx.ellipse(0, r * 0.75, r * 0.85, big ? r * 0.75 : r, 0, 0, 6.29); ctx.fill(); // abdomen
+    if (!big && hit <= 0) { ctx.fillStyle = "#D7262C"; ctx.beginPath(); ctx.ellipse(0, r * 0.8, r * 0.28, r * 0.7, 0, 0, 6.29); ctx.fill(); }
+    if (big && hit <= 0) { ctx.fillStyle = "#5C442A"; ctx.beginPath(); ctx.ellipse(0, r * 0.75, r * 0.35, r * 0.45, 0, 0, 6.29); ctx.fill(); }
+    ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(-2.5, -3, 1.4, 0, 6.29); ctx.arc(2.5, -3, 1.4, 0, 6.29); ctx.fill();
+    ctx.restore();
+  }
+  function can(x) {
+    ctx.save(); ctx.translate(x, PY);
+    ctx.fillStyle = "#0B7A75"; ctx.fillRect(-14, -20, 28, 36);
+    ctx.fillStyle = "#E2B10F"; ctx.fillRect(-14, -6, 28, 9);
+    ctx.fillStyle = "#E6EEE9"; ctx.fillRect(-9, -28, 18, 9);
+    ctx.fillStyle = "#1B2440"; ctx.fillRect(-3, -33, 6, 6);
+    ctx.restore();
+  }
+  function render() {
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#121931"); g.addColorStop(1, "#24324F");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "#5A4632"; ctx.fillRect(0, 0, W, 18); for (let x = 0; x < W; x += 90) ctx.fillRect(x, 18, 10, 10);
+    ctx.strokeStyle = st.bite ? "#E05050" : "rgba(217,164,65,.55)"; ctx.setLineDash([8, 8]); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, FLOOR + 14); ctx.lineTo(W, FLOOR + 14); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle = "#5A4632"; ctx.fillRect(0, H - 16, W, 16);
+    st.spiders.forEach((s) => { const [x, y] = pos(s); spider(x, y, s.type, s.ph, s.hit); });
+    ctx.fillStyle = "#F4E2B0"; st.shots.forEach((s) => { ctx.beginPath(); ctx.arc(s.x, s.y, 4, 0, 6.29); ctx.arc(s.x - 3, s.y + 7, 2.5, 0, 6.29); ctx.arc(s.x + 3, s.y + 12, 2, 0, 6.29); ctx.fill(); });
+    st.parts.forEach((p) => { ctx.globalAlpha = Math.max(0, p.t * 1.6); ctx.fillStyle = p.c; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); }); ctx.globalAlpha = 1;
+    can(st.px);
+    ctx.textAlign = "center"; ctx.font = "600 24px 'Barlow Condensed', 'Arial Narrow', sans-serif";
+    if (st.ammo === 0) { ctx.fillStyle = st.flashEmpty ? "#FFD27A" : "#E6C07A"; ctx.fillText(pace === "practice" ? "Out of spray: answer to reload (spiders frozen)" : "Out of spray! Answer to reload", W / 2, H - 40); }
+    if (st.banner) { ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fillRect(0, H / 2 - 40, W, 70); ctx.fillStyle = "#fff"; ctx.font = "700 38px 'Barlow Condensed', 'Arial Narrow', sans-serif"; ctx.fillText(st.banner.text, W / 2, H / 2 + 8); }
+    if (st.paused) { ctx.fillStyle = "rgba(0,0,0,.5)"; ctx.fillRect(0, 0, W, H); ctx.fillStyle = "#fff"; ctx.font = "700 38px 'Barlow Condensed', 'Arial Narrow', sans-serif"; ctx.fillText("Paused (P to resume)", W / 2, H / 2); }
+  }
+
+  // ---------- Input ----------
+  const keymap = { ArrowLeft: "left", a: "left", A: "left", ArrowRight: "right", d: "right", D: "right", " ": "fire" };
+  window.addEventListener("keydown", (e) => {
+    if (!st || st.over) return;
+    if (keymap[e.key]) { st.keys[keymap[e.key]] = true; e.preventDefault(); return; }
+    if (/^[1-4]$/.test(e.key)) { answer(+e.key - 1); e.preventDefault(); return; }
+    if (e.key === "Enter" && !$("nextQ").classList.contains("hidden")) { newQuestion(); e.preventDefault(); return; }
+    if (e.key === "p" || e.key === "P") togglePause();
+  });
+  window.addEventListener("keyup", (e) => { if (st && keymap[e.key]) st.keys[keymap[e.key]] = false; });
+  const hold = (id, k) => { const b = $(id); const on = (e) => { e.preventDefault(); if (st) st.keys[k] = true; }, off = () => { if (st) st.keys[k] = false; }; b.addEventListener("pointerdown", on); ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => b.addEventListener(ev, off)); };
+  hold("padL", "left"); hold("padR", "right"); hold("padF", "fire");
+  cv.addEventListener("pointerdown", (e) => { if (!st) return; const r = cv.getBoundingClientRect(); st.px = ((e.clientX - r.left) / r.width) * W; fire(); });
+  function togglePause() { if (!st || st.over) return; st.paused = !st.paused; $("pauseBtn").textContent = st.paused ? "Resume" : "Pause"; }
+  $("pauseBtn").onclick = togglePause;
+  $("quitBtn").onclick = endGame;
+  $("again").onclick = startGame;
+  $("menu").onclick = showMenu;
+  document.querySelectorAll(".mode").forEach((b) => (b.onclick = () => { mode = b.dataset.mode; startGame(); }));
+  document.querySelectorAll("[data-pace]").forEach((b) => (b.onclick = () => { pace = b.dataset.pace; document.querySelectorAll("[data-pace]").forEach((x) => x.setAttribute("aria-pressed", x === b)); }));
+  window.addEventListener("blur", () => { if (st && !st.over && !st.paused) togglePause(); });
+  window.__rr = { get st() { return st; }, answer, startGame }; // test hook
+  showMenu();
+})();
+</script>
+</body>
+</html>
