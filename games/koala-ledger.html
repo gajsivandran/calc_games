@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Koala Ledger</title>
+<meta name="description" content="Area between curves: births versus deaths in a koala population, net change versus total gap, and finding where curves cross. QSCI 292.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=STIX+Two+Text:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Calc Games: engineering-pad theme. Navy ink, teal accent, red pencil for errors, highlighter for right answers. */
+:root{
+  --paper:#F3F6EC; --grid:#DCE6D0; --sheet:#FFFFFF; --rule:#9FAE98; --margin:#E07A70;
+  --ink:#1B2440; --ink2:#46506B; --teal:#0B7A75; --red:#C0392B; --hi:#FFE45C; --note:#FFF3AE;
+  --head:"Barlow Condensed","Arial Narrow",sans-serif; --body:"STIX Two Text",Cambria,Georgia,serif; --math:"STIX Two Text",Cambria,Georgia,serif;
+}
+*{box-sizing:border-box}
+html{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px}
+body{margin:0;color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.55;position:relative;min-height:100vh}
+body::before{content:"";position:absolute;top:0;bottom:0;left:44px;width:2px;background:var(--margin);opacity:.7;pointer-events:none}
+@media (max-width:700px){body::before{left:8px}}
+body{padding-left:64px;padding-right:20px}
+.wrap{max-width:1100px;margin:0 auto}
+@media (max-width:700px){body{padding-left:22px;padding-right:12px}}
+header{padding:22px 0 0}
+header .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:10px 24px;border-bottom:3px double var(--ink);padding-bottom:10px}
+.back{color:var(--ink2);font-size:15px;text-decoration:underline;text-underline-offset:3px}
+.back:hover{color:var(--teal)}
+h1{font-family:var(--head);font-weight:700;font-size:46px;line-height:1;margin:4px 0 0;letter-spacing:.005em}
+h2{font-family:var(--head);font-weight:700;font-size:30px;line-height:1.1;margin:0 0 6px}
+h3{font-family:var(--head);font-weight:600;font-size:22px;line-height:1.15;margin:0 0 8px}
+.rounds{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;margin:0;padding:0;align-items:baseline}
+.rounds li button{font:600 19px var(--head);background:none;border:0;padding:2px 0;color:var(--ink2);cursor:pointer;border-bottom:3px solid transparent}
+.rounds li button:disabled{color:#98A0B3;cursor:default}
+.rounds li.on button{color:var(--ink);border-bottom-color:var(--teal)}
+.rounds li.done button{color:var(--ink)}
+.rounds li.done button::after{content:" ✓";color:var(--teal)}
+.reset{font:15px var(--body)!important;color:var(--ink2)!important;text-decoration:underline!important;text-underline-offset:3px;border:0!important}
+main{padding:32px 0 56px}
+.intro{max-width:72ch;margin-bottom:20px}
+.intro h2{font-size:34px}
+.intro p{margin:6px 0 0;color:var(--ink);font-size:18px}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px;align-items:start}
+.grid.even{grid-template-columns:1fr 1fr}
+@media (max-width:860px){.grid,.grid.even{grid-template-columns:1fr}}
+.card{background:var(--sheet);border:1px solid var(--rule);border-radius:2px;padding:16px 18px;margin-bottom:18px}
+.stack>*+*{margin-top:14px}
+button{font:inherit;cursor:pointer}
+.btn{border:2px solid var(--ink);border-radius:3px;padding:8px 16px;font-weight:700;background:var(--ink);color:#fff}
+.btn:hover:not(:disabled){background:var(--teal);border-color:var(--teal)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover:not(:disabled){background:transparent;color:var(--teal);border-color:var(--teal)}
+.btn.sm{padding:5px 12px;font-size:15px}
+.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px;align-items:center}
+/* Multiple choice as tick boxes */
+.chips{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:6px 0}
+.chip{position:relative;border:0;background:none;padding:5px 6px 5px 34px;color:var(--ink);text-align:left;font-size:17px;line-height:1.35;border-radius:2px}
+.chip::before{content:"";position:absolute;left:4px;top:6px;width:18px;height:18px;border:2px solid var(--ink);border-radius:2px;background:#fff;font:700 15px/16px var(--body);text-align:center}
+.chip:hover:not(:disabled){background:rgba(11,122,117,.08)}
+.chip.right{font-weight:700;background:linear-gradient(transparent 12%,var(--hi) 12%,var(--hi) 88%,transparent 88%)}
+.chip.right::before{content:"✓";color:var(--teal);border-color:var(--teal)}
+.chip.wrong{color:var(--red);text-decoration:line-through;text-decoration-thickness:2px}
+.chip.wrong::before{content:"✗";color:var(--red);border-color:var(--red)}
+.chip[aria-pressed=true]::before{content:"●";color:var(--ink)}
+.chip[aria-pressed=true]{font-weight:700}
+.q{border-top:1px dashed var(--rule);padding-top:14px;margin-top:14px}
+.q:first-child{border-top:0;margin-top:0;padding-top:0}
+.q .prompt{font-weight:700;margin-bottom:6px}
+.field{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.field input{width:150px;padding:4px 2px;border:0;border-bottom:2px solid var(--ink);background:transparent;font:20px var(--math);color:var(--ink);font-variant-numeric:tabular-nums}
+.field input:focus{outline:none;border-bottom-color:var(--teal);background:rgba(11,122,117,.06)}
+.field .unit{color:var(--ink2)}
+.fb{min-height:1.3em;margin-top:8px;font-size:16px}
+.fb.ok{color:var(--ink);font-weight:700}.fb.no{color:var(--red)}.fb.hint{color:var(--ink2)}
+.fb .ex{display:block;font-weight:400;color:var(--ink);margin-top:4px}
+mark{background:linear-gradient(transparent 15%,var(--hi) 15%,var(--hi) 85%,transparent 85%);color:inherit;padding:0 3px}
+.solved{border-left:3px solid var(--teal);padding-left:12px}
+.slider{width:100%;accent-color:var(--teal)}
+.rowlab{display:flex;justify-content:space-between;font-size:15px;color:var(--ink2);gap:8px}
+.rowlab b{color:var(--ink)}
+/* Readouts: instrument-style, separated by rules, no tinted tiles */
+.stats{display:flex;flex-wrap:wrap;margin:12px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+.stat{flex:1 1 120px;padding:8px 12px;border-left:1px solid var(--rule)}
+.stat:first-child{border-left:0;padding-left:0}
+.stat .k{font:600 15px var(--head);color:var(--ink2)}
+.stat .v{font:600 23px var(--body);font-variant-numeric:tabular-nums}
+.badge{display:inline-block;padding:2px 8px;font-weight:700;font-size:15px;background:var(--hi);color:var(--ink)}
+.badge.off{background:none;color:var(--ink2);font-weight:400;border-bottom:1px dashed var(--rule);padding:2px 0}
+.small{font-size:14px;color:var(--ink2)}
+.math{font-family:var(--math);font-style:italic;white-space:nowrap}
+.hidden{display:none!important}
+svg.plot{width:100%;display:block;touch-action:manipulation}
+svg text{font-family:var(--body)}
+.chip,.btn,.field input{font-family:var(--body)}
+table.t{border-collapse:collapse;font-size:16px;width:100%;font-variant-numeric:tabular-nums}
+table.t th,table.t td{text-align:right;padding:4px 8px;border-bottom:1px solid var(--grid)}
+table.t th{font:600 16px var(--head);border-bottom:2px solid var(--ink)}
+.next{margin-top:22px;padding:14px 0;border-top:3px double var(--ink);display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.tile{border:1px solid var(--rule);border-radius:2px;background:#fff;padding:6px;cursor:pointer}
+.tile:hover:not(:disabled){border-color:var(--teal);box-shadow:inset 0 0 0 1px var(--teal)}
+.tile.right{border:3px solid var(--hi);background:#FFFBE3}.tile.wrong{opacity:.4;border-color:var(--red)}
+.tile[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+.gloss{margin-top:12px;background:var(--note);padding:8px 14px;font-size:16px;max-width:72ch}
+.gloss summary{cursor:pointer;font:600 18px var(--head)}
+.gloss dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 14px;margin:6px 0 4px}
+.gloss dt{font-weight:700}.gloss dd{margin:0}
+@media (max-width:600px){.gloss dl{grid-template-columns:1fr}.gloss dd{margin-bottom:6px}}
+button:focus-visible,input:focus-visible,.tile:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+/* Cartoons */
+.intro.has-art{max-width:none;display:grid;grid-template-columns:minmax(0,72ch) 230px;gap:28px;align-items:start}
+.hero{margin:0;background:#fff;border:1px solid var(--rule);padding:6px;transform:rotate(1.5deg)}
+.hero svg.art{width:100%;display:block}
+@media (max-width:860px){.intro.has-art{grid-template-columns:1fr 130px;gap:14px}}
+@media (max-width:520px){.intro.has-art{grid-template-columns:1fr}.hero{width:150px;justify-self:end;margin-top:-6px}}
+.kooka{float:left;margin:-6px 10px 0 -2px}
+.fb::after{content:"";display:block;clear:both}
+.next .kooka{float:none;margin:0}
+#nextTxt{display:flex;align-items:center;gap:10px}
+@keyframes pop{0%{transform:scale(.4) rotate(-12deg);opacity:0}70%{transform:scale(1.12) rotate(4deg);opacity:1}100%{transform:none}}
+.kooka{animation:pop .35s ease-out both}
+.kooka.hmm{animation:none}
+</style>
+</head>
+<body>
+<noscript>This game needs JavaScript.</noscript>
+<script>
+/* Calc Games cartoon library: margin doodles in navy ink with flat fills. All original drawings. */
+const ART = (() => {
+  "use strict";
+  const K = "#1B2440"; // ink
+  const S = (w = 3) => `stroke="${K}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+  const C = { sky: "#CFE8F3", sea: "#7FC4D8", deep: "#3A8FB0", sand: "#F2D7A0", grass: "#9BCB6C", dark: "#2F7D3A", yel: "#FFE45C", tea: "#0B7A75", red: "#E0503A", brn: "#9C6A3C", lbrn: "#C99A63", grey: "#B8C0C8", wht: "#FFFFFF", pink: "#F3A6A0", choc: "#5A3A22", orange: "#F29A3A" };
+  const eye = (x, y, r = 5) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" ${S(2)}/><circle cx="${x + r * 0.25}" cy="${y + r * 0.1}" r="${r * 0.45}" fill="${K}"/>`;
+  const smile = (x, y, w = 10) => `<path d="M${x - w / 2} ${y} q${w / 2} ${w * 0.6} ${w} 0" fill="none" ${S(2.5)}/>`;
+  const sun = (x, y, r = 16) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${C.yel}" ${S(2.5)}/>` + Array.from({ length: 8 }, (_, i) => { const a = (i * Math.PI) / 4; return `<line x1="${x + Math.cos(a) * (r + 5)}" y1="${y + Math.sin(a) * (r + 5)}" x2="${x + Math.cos(a) * (r + 11)}" y2="${y + Math.sin(a) * (r + 11)}" ${S(2.5)}/>`; }).join("");
+  const wave = (y, col = C.sea) => `<path d="M0 ${y} q12 -8 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 V160 H0Z" fill="${col}" ${S(2.5)}/>`;
+  const ground = (y, col = C.grass) => `<path d="M0 ${y} Q100 ${y - 8} 200 ${y} V160 H0Z" fill="${col}" ${S(2.5)}/>`;
+  const wrap = (inner, label) => `<svg viewBox="0 0 200 160" class="art" role="img" aria-label="${label}">${inner}</svg>`;
+
+  const A = {
+    bowler: () => wrap(ground(130) + `<rect x="160" y="88" width="4" height="42" fill="${C.lbrn}" ${S(2)}/><rect x="168" y="88" width="4" height="42" fill="${C.lbrn}" ${S(2)}/><rect x="176" y="88" width="4" height="42" fill="${C.lbrn}" ${S(2)}/><line x1="158" y1="87" x2="182" y2="87" ${S(3)}/>
+      <path d="M70 100 L56 130 M70 100 L92 124 L104 128" fill="none" ${S(5)}/><path d="M64 62 L72 100" ${S(14)} stroke="${C.wht}"/><path d="M64 62 L72 100" fill="none" ${S(3)}/>
+      <path d="M66 70 L40 50 M66 70 L96 52 L112 36" fill="none" ${S(4)}/><circle cx="114" cy="32" r="7" fill="${C.red}" ${S(2.5)}/><path d="M110 28 q4 4 8 0" fill="none" stroke="#fff" stroke-width="1.5"/>
+      <circle cx="62" cy="46" r="13" fill="${C.pink}" ${S(3)}/><path d="M50 42 q12 -14 25 -2" fill="${C.tea}" ${S(2.5)}/>${eye(66, 47, 3.5)}<path d="M20 66 h14 M14 78 h18 M22 90 h12" ${S(2.5)} opacity=".6"/>`, "A cartoon fast bowler charging in"),
+    gauge: () => wrap(`<rect width="200" height="160" fill="${C.sky}"/>` + sun(165, 30) + wave(100) + `<rect x="80" y="30" width="22" height="118" fill="#fff" ${S(3)}/>` + [40, 55, 70, 85, 100, 115, 130].map((y, i) => `<line x1="80" y1="${y}" x2="${i % 2 ? 90 : 96}" y2="${y}" ${S(2)}/>`).join("") + `<path d="M120 92 h44 l-8 12 h-30z" fill="${C.red}" ${S(2.5)}/><line x1="140" y1="92" x2="140" y2="66" ${S(2.5)}/><path d="M140 68 l16 10 l-16 6z" fill="${C.yel}" ${S(2)}/>`, "A river gauge post in the Murray with a little boat"),
+    shark: () => wrap(`<rect width="200" height="160" fill="${C.sea}"/><path d="M20 90 Q70 40 140 70 L178 46 L170 84 L182 116 L140 96 Q80 128 20 90Z" fill="${C.grey}" ${S(3)}/><path d="M28 94 Q80 118 140 96" fill="#fff" ${S(2.5)}/><path d="M80 56 L92 24 L106 60" fill="${C.grey}" ${S(3)}/>
+      <path d="M90 100 L96 120 L106 102" fill="${C.grey}" ${S(2.5)}/>${eye(46, 80, 5)}<path d="M30 98 l5 4 l5 -4 l5 4 l5 -4" fill="none" ${S(2)}/><rect x="96" y="44" width="16" height="9" rx="2" fill="${C.yel}" ${S(2)}/><path d="M104 44 v-14 q4 -6 8 -2" fill="none" ${S(1.5)}/>
+      <circle cx="160" cy="24" r="5" fill="none" ${S(2)}/><circle cx="172" cy="12" r="3" fill="none" ${S(2)}/>`, "A cartoon white shark with a yellow satellite tag"),
+    croc: () => wrap(`<rect width="200" height="160" fill="${C.sky}"/>` + sun(30, 28) + `<path d="M0 96 H200 V160 H0Z" fill="${C.sea}" ${S(2.5)}/><path d="M30 100 Q40 80 70 82 L150 84 Q176 86 186 96 Q176 104 150 102 L70 104 Q46 108 30 100Z" fill="#7BAA4B" ${S(3)}/>
+      <path d="M150 94 h34" ${S(2)}/><path d="M154 94 l4 -5 l4 5 l4 -5 l4 5 l4 -5 l4 5" fill="#fff" ${S(1.5)}/>${eye(128, 78, 6)}${eye(112, 78, 6)}<path d="M60 82 l5 -7 l5 7 l5 -7 l5 7 l5 -7 l5 7" fill="#7BAA4B" ${S(2)}/>
+      <path d="M150 100 q10 10 20 4 M40 110 q20 6 40 0" fill="none" stroke="#fff" stroke-width="2"/><text x="12" y="150" font-size="13" fill="${K}" font-family="Barlow Condensed,sans-serif" font-weight="700">billabong</text>`, "A cartoon saltwater crocodile basking in a billabong"),
+    bakery: () => wrap(`<ellipse cx="85" cy="128" rx="70" ry="14" fill="#fff" ${S(3)}/>` + [[50, 92], [92, 92], [71, 62]].map(([x, y]) => `<rect x="${x}" y="${y}" width="40" height="34" rx="4" fill="${C.choc}" ${S(3)}/>` + Array.from({ length: 9 }, (_, i) => `<circle cx="${x + 6 + (i % 3) * 14}" cy="${y + 6 + Math.floor(i / 3) * 11}" r="2" fill="#fff"/>`).join("")).join("") + `<rect x="138" y="58" width="44" height="66" rx="8" fill="#E9F2F6" ${S(3)}/><path d="M142 92 q20 -14 36 0 V118 H142Z" fill="#F3E3C0" ${S(2)}/><circle cx="152" cy="104" r="2.5" fill="${K}"/><circle cx="166" cy="98" r="2" fill="${K}"/><circle cx="170" cy="110" r="2.5" fill="${K}"/><rect x="136" y="50" width="48" height="10" rx="3" fill="${C.tea}" ${S(2.5)}/>
+      ${eye(80, 74, 4)}${eye(96, 74, 4)}${smile(88, 82, 10)}`, "A smiling lamington stack next to a sourdough jar"),
+    spider: () => wrap(`<rect width="200" height="160" fill="#F6F9F1"/>` + Array.from({ length: 8 }, (_, i) => { const a = (i * Math.PI) / 4; return `<line x1="100" y1="80" x2="${100 + Math.cos(a) * 95}" y2="${80 + Math.sin(a) * 95}" stroke="${C.grey}" stroke-width="1.5"/>`; }).join("") + [20, 38, 56, 74].map((r) => `<polygon points="${Array.from({ length: 8 }, (_, i) => { const a = (i * Math.PI) / 4; return `${100 + Math.cos(a) * r},${80 + Math.sin(a) * r}`; }).join(" ")}" fill="none" stroke="#D2A93B" stroke-width="2"/>`).join("") +
+      [-1, 1].map((s) => [0, 1, 2, 3].map((i) => `<path d="M${100 + s * 6} ${76 + i * 4} q${s * 20} ${-22 + i * 12} ${s * 36} ${-8 + i * 16}" fill="none" ${S(2.5)}/>`).join("")).join("") + `<ellipse cx="100" cy="92" rx="11" ry="16" fill="${C.yel}" ${S(3)}/><path d="M92 90 h16 M92 98 h16" ${S(1.5)}/><circle cx="100" cy="72" r="8" fill="${C.choc}" ${S(2.5)}/>${eye(97, 70, 2.5)}${eye(104, 70, 2.5)}`, "A golden orb weaver spider in its web"),
+    roo: () => wrap(ground(128, C.sand) + sun(168, 30) + `<path d="M58 124 Q40 120 18 132" fill="none" ${S(8)} stroke="${C.lbrn}"/><path d="M58 124 Q40 120 18 132" fill="none" ${S(2.5)}/><ellipse cx="78" cy="98" rx="28" ry="32" fill="${C.lbrn}" ${S(3)}/><ellipse cx="86" cy="104" rx="13" ry="18" fill="#F1D2A8" ${S(2)}/>
+      <path d="M70 126 L60 140 H86 M86 124 L96 140 H120" fill="none" ${S(4)}/><path d="M98 80 L108 98 M92 84 L100 102" fill="none" ${S(3.5)}/><ellipse cx="100" cy="56" rx="16" ry="14" fill="${C.lbrn}" ${S(3)}/><path d="M90 46 L86 22 L96 40 M104 44 L112 20 L110 44" fill="${C.lbrn}" ${S(3)}/><ellipse cx="114" cy="62" rx="8" ry="6" fill="${C.lbrn}" ${S(2.5)}/><circle cx="120" cy="60" r="2.5" fill="${K}"/>${eye(102, 52, 4)}`, "A cartoon kangaroo in the outback"),
+    toad: () => wrap(ground(122, "#C2A36A") + `<ellipse cx="100" cy="104" rx="56" ry="30" fill="#A58B4E" ${S(3)}/><path d="M48 112 q-14 12 -6 20 h18 M152 112 q14 12 6 20 h-18" fill="#A58B4E" ${S(3)}/><ellipse cx="100" cy="118" rx="34" ry="12" fill="#E8D7A8" ${S(2)}/>` + [[70, 92], [118, 90], [92, 86], [134, 104], [64, 108]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="4" fill="#7A6534" ${S(1.5)}/>`).join("") + `${eye(80, 74, 9)}${eye(120, 74, 9)}<path d="M76 102 q24 12 48 0" fill="none" ${S(3)}/><ellipse cx="66" cy="84" rx="7" ry="5" fill="#C9B072" ${S(2)}/><ellipse cx="134" cy="84" rx="7" ry="5" fill="#C9B072" ${S(2)}/>`, "A grumpy cartoon cane toad"),
+    beach: () => wrap(`<rect width="200" height="160" fill="${C.sky}"/>` + sun(168, 26) + `<path d="M0 80 q25 -8 50 0 t50 0 t50 0 t50 0 V110 H0Z" fill="${C.sea}" ${S(2.5)}/><path d="M0 108 Q100 96 200 110 V160 H0Z" fill="${C.sand}" ${S(2.5)}/><path d="M40 112 h34 l-5 32 h-24z" fill="${C.red}" ${S(3)}/><path d="M42 112 q15 -18 30 0" fill="none" ${S(2.5)}/>
+      <rect x="100" y="122" width="10" height="24" rx="3" fill="#BFE3D6" ${S(2)} transform="rotate(-25 105 134)"/><path d="M130 136 l16 -4 l4 8 l-14 6z" fill="#fff" ${S(2)}/><path d="M60 86 q14 -10 30 -2 l10 -6 l-2 12 l2 10 l-10 -6 q-16 6 -30 -8z" fill="#C9B59A" ${S(2.5)}/>${eye(68, 86, 2.5)}`, "A beach with a bucket of collected plastic and a Port Jackson shark offshore"),
+    fence: () => wrap(`<rect width="200" height="160" fill="${C.sky}"/>` + sun(30, 28, 14) + ground(110, "#E3B26E") + Array.from({ length: 6 }, (_, i) => `<rect x="${12 + i * 36}" y="62" width="6" height="56" fill="${C.brn}" ${S(2)}/>`).join("") + [70, 82, 94, 106].map((y) => `<line x1="10" y1="${y}" x2="196" y2="${y}" ${S(1.5)}/>`).join("") +
+      `<path d="M120 128 Q130 110 156 112 L170 108 L180 96 L184 110 Q190 116 182 122 L168 124 L166 140 M128 126 L126 142 M150 124 L150 142" fill="#D9883A" ${S(3)}/><path d="M178 98 l-2 -10 l6 6" fill="#D9883A" ${S(2.5)}/><path d="M120 128 q-14 -6 -16 -18" fill="none" ${S(3)}/>${eye(176, 104, 2.5)}`, "The Dingo Fence with a curious dingo"),
+    footy: () => wrap(ground(130) + `<line x1="130" y1="130" x2="130" y2="20" ${S(5)}/><line x1="160" y1="130" x2="160" y2="20" ${S(5)}/><line x1="114" y1="130" x2="114" y2="60" ${S(3)}/><line x1="176" y1="130" x2="176" y2="60" ${S(3)}/>
+      <g transform="rotate(-30 70 70)"><ellipse cx="70" cy="70" rx="26" ry="16" fill="${C.red}" ${S(3)}/><path d="M56 70 h28" ${S(2)} stroke="#fff"/><path d="M62 66 v8 M68 66 v8 M74 66 v8 M80 66 v8" stroke="#fff" stroke-width="2"/></g><path d="M30 104 q10 -16 24 -18 M24 118 q16 -20 34 -22" fill="none" ${S(2.5)} opacity=".6"/>`, "An Aussie rules football flying towards the goal posts"),
+    dam: () => wrap(`<rect width="200" height="160" fill="${C.sky}"/><path d="M20 26 q10 -14 24 -6 q12 -12 26 2 q14 0 12 12 H18 q-6 -6 2 -8z" fill="#fff" ${S(2.5)}/>` + [30, 44, 58].map((x) => `<line x1="${x}" y1="40" x2="${x - 6}" y2="54" stroke="${C.deep}" stroke-width="3" stroke-linecap="round"/>`).join("") + `<path d="M0 74 H120 V160 H0Z" fill="${C.deep}" ${S(2.5)}/><path d="M110 60 L150 60 L176 160 H110Z" fill="#C8C2B4" ${S(3)}/><path d="M150 62 q10 30 26 98" fill="none" stroke="#fff" stroke-width="6"/><path d="M150 62 q10 30 26 98" fill="none" stroke="${C.sea}" stroke-width="3"/><path d="M8 90 q12 -6 24 0 M40 104 q12 -6 24 0" fill="none" stroke="#fff" stroke-width="2"/>`, "Warragamba Dam filling after a storm"),
+    tiger: () => wrap(`<rect width="200" height="160" fill="${C.sea}"/><path d="M14 86 Q60 46 140 68 L180 44 L172 84 L184 120 L140 96 Q80 120 14 86Z" fill="#9EA8A0" ${S(3)}/>` + [60, 78, 96, 114, 128].map((x) => `<path d="M${x} ${62 + (x - 60) * 0.06} l-6 22" ${S(3)} stroke="#5D6A62"/>`).join("") + `<path d="M76 58 L88 28 L102 62" fill="#9EA8A0" ${S(3)}/>${eye(40, 78, 5)}<path d="M24 92 q10 6 24 4" fill="none" ${S(2)}/><text x="134" y="142" font-size="13" font-family="Barlow Condensed,sans-serif" font-weight="700" fill="${K}">2.6 km/h</text>`, "A cartoon tiger shark with stripes"),
+    van: () => wrap(`<rect width="200" height="160" fill="${C.sky}"/>` + sun(30, 26, 12) + `<rect x="0" y="122" width="200" height="38" fill="#888F98"/><path d="M0 140 H200" stroke="#fff" stroke-width="3" stroke-dasharray="16 12"/><path d="M34 76 H140 Q164 76 170 100 L176 116 V124 H30 V82Z" fill="${C.tea}" ${S(3)}/><path d="M146 84 Q160 84 164 104 H140 V84Z" fill="#D8EEF2" ${S(2.5)}/>
+      <rect x="44" y="86" width="80" height="24" fill="#fff" ${S(2)}/><text x="84" y="103" text-anchor="middle" font-size="14" font-family="Barlow Condensed,sans-serif" font-weight="700" fill="${K}">ON TOUR</text><circle cx="62" cy="126" r="12" fill="${K}"/><circle cx="62" cy="126" r="5" fill="${C.grey}"/><circle cx="148" cy="126" r="12" fill="${K}"/><circle cx="148" cy="126" r="5" fill="${C.grey}"/>
+      <path d="M70 76 L96 40" ${S(4)}/><ellipse cx="100" cy="34" rx="10" ry="8" fill="${C.red}" ${S(2.5)} transform="rotate(-50 100 34)"/><text x="150" y="58" font-size="22" fill="${K}">♪</text><text x="172" y="44" font-size="16" fill="${K}">♫</text>`, "A band's tour van with a guitar strapped on the roof"),
+    cricket: () => wrap(`<rect x="20" y="14" width="160" height="62" fill="#20452F" ${S(3)}/><text x="100" y="40" text-anchor="middle" font-size="18" font-family="Barlow Condensed,sans-serif" font-weight="700" fill="#FFE45C">RUNS 267</text><text x="100" y="64" text-anchor="middle" font-size="14" font-family="Barlow Condensed,sans-serif" font-weight="600" fill="#fff">OVERS 50</text>` + ground(130) +
+      `<g transform="rotate(35 70 110)"><rect x="62" y="70" width="18" height="60" rx="5" fill="#F0D9A6" ${S(3)}/><rect x="67" y="52" width="8" height="20" fill="${C.choc}" ${S(2.5)}/></g><circle cx="132" cy="110" r="9" fill="${C.red}" ${S(2.5)}/><path d="M126 106 q6 6 12 0" fill="none" stroke="#fff" stroke-width="1.5"/>`, "A cricket scoreboard with a bat and ball"),
+    termite: () => wrap(`<rect width="200" height="160" fill="${C.sky}"/>` + sun(170, 28, 12) + ground(136, "#D8A066") + `<path d="M60 138 Q62 90 78 60 Q86 20 96 18 Q106 24 112 62 Q130 96 140 138Z" fill="#C96F3C" ${S(3)}/><path d="M84 70 q8 4 16 0 M76 98 q10 4 22 0 M104 112 q10 3 18 -2 M90 44 q6 3 10 0" fill="none" ${S(2)}/>
+      <line x1="160" y1="138" x2="160" y2="40" ${S(2.5)}/>` + [60, 80, 100, 120].map((y, i) => `<line x1="160" y1="${y}" x2="168" y2="${y}" ${S(2)}/><text x="171" y="${y + 4}" font-size="10" fill="${K}">${4 - i}m</text>`).join(""), "A tall cathedral termite mound beside a measuring pole"),
+    rain: () => wrap(`<rect width="200" height="160" fill="#DDE9EF"/><path d="M40 40 q12 -20 32 -8 q14 -18 34 0 q22 -2 20 16 q8 10 -4 16 H36 q-14 -10 4 -24z" fill="#8FA3B3" ${S(3)}/>` + [[50, 80], [70, 92], [90, 78], [110, 90], [62, 112], [96, 108]].map(([x, y]) => `<path d="M${x} ${y} q-5 8 0 12 q5 -4 0 -12z" fill="${C.deep}" ${S(1.5)}/>`).join("") + ground(140) +
+      `<rect x="140" y="62" width="30" height="78" rx="4" fill="#fff" ${S(3)}/><path d="M134 62 h42 l-10 -14 h-22z" fill="#E9F2F6" ${S(2.5)}/><rect x="143" y="100" width="24" height="37" fill="${C.sea}"/>` + [74, 86, 98, 110, 122].map((y) => `<line x1="140" y1="${y}" x2="148" y2="${y}" ${S(1.5)}/>`).join(""), "A rain gauge in a tropical downpour"),
+    snake: () => wrap(ground(128, "#D9C08A") + `<path d="M24 120 q20 -24 44 -6 t44 -4 t36 -22" fill="none" ${S(16)} stroke="${C.choc}"/><path d="M24 120 q20 -24 44 -6 t44 -4 t36 -22" fill="none" stroke="#B3683A" stroke-width="10" stroke-linecap="round"/><path d="M24 120 q20 -24 44 -6 t44 -4 t36 -22" fill="none" stroke="${C.yel}" stroke-width="2" stroke-dasharray="4 8"/>
+      <ellipse cx="152" cy="84" rx="14" ry="10" fill="#B3683A" ${S(3)}/>${eye(156, 80, 3.5)}<path d="M166 86 l10 2 l-4 3 l4 3" fill="none" stroke="${C.red}" stroke-width="2"/><path d="M100 20 L132 70" ${S(4)}/><path d="M132 70 q8 10 -2 14" fill="none" ${S(4)}/><rect x="40" y="26" width="26" height="34" rx="4" fill="#E9DFC9" ${S(2.5)}/><path d="M44 26 q9 -10 18 0" fill="none" ${S(2)}/>`, "A snake catcher's hook and bag with a friendly brown snake"),
+    festival: () => wrap(`<rect width="200" height="160" fill="#2A2F55"/><circle cx="30" cy="22" r="3" fill="${C.yel}"/><circle cx="160" cy="16" r="2" fill="#fff"/><circle cx="120" cy="30" r="2" fill="#fff"/><path d="M40 30 L100 90 L160 30" fill="${C.yel}" opacity=".25"/><rect x="30" y="80" width="140" height="20" fill="#5B5F7A" ${S(3)}/><rect x="16" y="56" width="22" height="44" fill="${K}" stroke="#fff" stroke-width="2"/><circle cx="27" cy="72" r="6" fill="none" stroke="#fff" stroke-width="2"/><rect x="162" y="56" width="22" height="44" fill="${K}" stroke="#fff" stroke-width="2"/><circle cx="173" cy="72" r="6" fill="none" stroke="#fff" stroke-width="2"/>` +
+      Array.from({ length: 10 }, (_, i) => `<circle cx="${12 + i * 20}" cy="${124 + (i % 2) * 6}" r="11" fill="${[C.pink, C.lbrn, C.yel, C.tea, C.orange][i % 5]}" ${S(2.5)}/><path d="M${4 + i * 20} ${112 + (i % 2) * 6} l-4 -16 M${20 + i * 20} ${112 + (i % 2) * 6} l4 -16" ${S(2.5)} opacity="${i % 3 ? 0 : 1}"/>`).join("") + `<rect x="0" y="134" width="200" height="26" fill="${K}"/>`, "A festival crowd in front of the main stage"),
+    koala: () => wrap(`<rect width="200" height="160" fill="${C.sky}"/><path d="M118 0 Q112 80 124 160 H148 Q136 80 142 0Z" fill="#D8CFC0" ${S(3)}/><path d="M140 40 q30 -12 52 -4 M128 90 q-30 -14 -60 -6" fill="none" ${S(2.5)}/>` + [[176, 30], [190, 40], [84, 78], [70, 90]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="10" ry="4" fill="#7FA77A" ${S(2)}/>`).join("") +
+      `<ellipse cx="112" cy="96" rx="24" ry="28" fill="#A9A9AE" ${S(3)}/><circle cx="84" cy="56" r="12" fill="#A9A9AE" ${S(3)}/><circle cx="84" cy="56" r="6" fill="#E8D6D6"/><circle cx="128" cy="56" r="12" fill="#A9A9AE" ${S(3)}/><circle cx="128" cy="56" r="6" fill="#E8D6D6"/><circle cx="106" cy="66" r="22" fill="#A9A9AE" ${S(3)}/><ellipse cx="106" cy="72" rx="7" ry="9" fill="${K}"/>${eye(96, 60, 3)}${eye(116, 60, 3)}<path d="M128 96 q12 -2 16 6" fill="none" ${S(3)}/>`, "A koala hugging a gum tree"),
+    billabong: () => wrap(`<rect width="200" height="160" fill="${C.sky}"/>` + sun(30, 28, 14) + `<path d="M0 100 Q40 90 90 96 Q150 104 200 94 V160 H0Z" fill="${C.grass}" ${S(2.5)}/><ellipse cx="96" cy="124" rx="80" ry="20" fill="${C.sea}" ${S(3)}/><path d="M40 124 q10 -4 20 0 M110 130 q10 -4 20 0" fill="none" stroke="#fff" stroke-width="2"/>
+      <rect x="150" y="40" width="14" height="70" rx="7" fill="#fff" ${S(3)}/><circle cx="157" cy="110" r="11" fill="${C.red}" ${S(3)}/><rect x="154" y="64" width="6" height="40" fill="${C.red}"/>` + [50, 60, 70, 80, 90].map((y) => `<line x1="164" y1="${y}" x2="170" y2="${y}" ${S(1.5)}/>`).join("") + `<path d="M20 98 v-18 M26 98 v-24 M32 98 v-16" ${S(2.5)} stroke="${C.dark}"/>`, "A billabong with a thermometer"),
+    bilby: () => wrap(ground(124, "#E2B47A") + `<path d="M60 120 Q30 110 20 124" fill="none" ${S(6)} stroke="${K}"/><path d="M28 120 q-8 0 -12 6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/><ellipse cx="88" cy="102" rx="34" ry="24" fill="#B7B0B8" ${S(3)}/><path d="M118 92 Q140 80 156 96 Q144 104 122 106Z" fill="#B7B0B8" ${S(3)}/><circle cx="156" cy="96" r="3" fill="${C.pink}" ${S(1.5)}/>
+      <path d="M118 88 Q108 40 122 34 Q130 50 126 88Z" fill="#B7B0B8" ${S(3)}/><path d="M120 80 Q114 50 122 42" fill="none" stroke="${C.pink}" stroke-width="4"/><path d="M128 86 Q140 42 152 42 Q150 64 134 90Z" fill="#B7B0B8" ${S(3)}/>${eye(134, 92, 3)}<path d="M76 124 v-8 M100 124 v-8" ${S(3)}/>`, "A big-eared bilby"),
+    pie: () => wrap(`<ellipse cx="80" cy="128" rx="62" ry="12" fill="#fff" ${S(3)}/><path d="M34 112 Q80 132 126 112 L120 92 H40Z" fill="#D99A4E" ${S(3)}/><ellipse cx="80" cy="92" rx="42" ry="12" fill="#E8B566" ${S(3)}/><path d="M50 90 q10 4 20 0 q10 4 20 0 q10 4 20 0" fill="none" ${S(2)}/><path d="M60 70 q-6 -10 0 -20 q6 -10 0 -20 M80 70 q-6 -10 0 -20 q6 -10 0 -20 M100 70 q-6 -10 0 -20 q6 -10 0 -20" fill="none" ${S(2.5)} opacity=".55"/>
+      <path d="M80 92 q10 4 4 -10" fill="${C.red}" ${S(2)}/><rect x="146" y="96" width="34" height="36" rx="4" fill="#fff" ${S(3)}/><path d="M180 104 q12 2 0 18" fill="none" ${S(3)}/><ellipse cx="163" cy="98" rx="15" ry="4" fill="${C.choc}" ${S(2)}/><path d="M156 84 q-4 -6 0 -12 M168 84 q-4 -6 0 -12" fill="none" ${S(2)} opacity=".55"/>`, "A steaming meat pie with sauce and a coffee"),
+    barra: () => wrap(`<rect width="200" height="160" fill="${C.deep}"/><path d="M30 80 Q80 40 140 70 L180 48 L170 82 L180 118 L140 94 Q80 124 30 80Z" fill="#C9D3CF" ${S(3)}/><path d="M34 84 Q60 66 60 84" fill="none" ${S(2)}/><path d="M80 58 L96 40 L120 64" fill="#9FB0AA" ${S(2.5)}/>${eye(50, 74, 6)}
+      <path d="M30 80 l-6 4 l8 2" fill="#C9D3CF" ${S(2)}/>` + Array.from({ length: 12 }, (_, i) => `<path d="M${76 + (i % 4) * 14} ${68 + Math.floor(i / 4) * 10} q4 4 8 0" fill="none" stroke="${K}" stroke-width="1.2" opacity=".5"/>`).join("") + `<line x1="40" y1="0" x2="40" y2="62" ${S(1.5)}/><path d="M40 62 q0 8 -6 6" fill="none" ${S(2)}/>`, "A barramundi eyeing a fishing hook"),
+    redback: () => wrap(`<rect width="200" height="160" fill="#F6F9F1"/><line x1="100" y1="0" x2="100" y2="58" stroke="${C.grey}" stroke-width="2"/>` + [-1, 1].map((s) => [0, 1, 2, 3].map((i) => `<path d="M${100 + s * 6} ${74 + i * 5} q${s * 22} ${-18 + i * 10} ${s * 40} ${-2 + i * 14}" fill="none" ${S(3)}/>`).join("")).join("") + `<circle cx="100" cy="98" r="22" fill="#151515" ${S(3)}/><path d="M100 82 v34" stroke="${C.red}" stroke-width="7" stroke-linecap="round"/><circle cx="100" cy="68" r="11" fill="#151515" ${S(2.5)}/>${eye(96, 66, 3.5)}${eye(105, 66, 3.5)}`, "A cartoon redback spider dangling on its thread"),
+  };
+
+  // Kookaburra mascot: laugh (right), hmm (wrong), cheer (round done)
+  function kooka(pose = "laugh", size = 64) {
+    const head = pose === "hmm" ? `transform="rotate(-14 50 34)"` : "";
+    const beak = pose === "laugh" || pose === "cheer" ? `<path d="M60 34 L88 30 L62 38Z" fill="#E9D7B0" ${S(2.5)}/><path d="M60 40 L84 46 L62 44Z" fill="#E9D7B0" ${S(2.5)}/>` : `<path d="M60 36 L88 40 L60 42Z" fill="#E9D7B0" ${S(2.5)}/>`;
+    const wings = pose === "cheer" ? `<path d="M30 64 L4 50 L24 72Z M70 66 L98 60 L76 76Z" fill="#7A5A3A" ${S(2.5)}/>` : `<path d="M30 58 Q18 74 28 88 L40 70Z" fill="#7A5A3A" ${S(2.5)}/>`;
+    const extra = pose === "laugh" ? `<text x="78" y="20" font-size="16" font-family="Barlow Condensed,sans-serif" font-weight="700" fill="${K}">ha!</text>` : pose === "hmm" ? `<text x="78" y="22" font-size="22" font-family="Barlow Condensed,sans-serif" font-weight="700" fill="${K}">?</text>` : `<text x="70" y="18" font-size="16" fill="${K}">★</text><text x="12" y="22" font-size="12" fill="${K}">★</text>`;
+    return `<svg viewBox="0 0 100 100" width="${size}" height="${size}" class="kooka ${pose}" aria-hidden="true">${wings}<path d="M38 96 L46 84 M54 96 L52 84" ${S(3)}/><path d="M28 62 Q26 86 50 88 Q74 86 70 62 Q66 50 50 50 Q32 50 28 62Z" fill="#F4ECDD" ${S(3)}/><path d="M66 70 Q86 76 96 92 L80 88 Q70 80 64 78Z" fill="#7A5A3A" ${S(2.5)}/>
+      <g ${head}><circle cx="48" cy="34" r="20" fill="#F4ECDD" ${S(3)}/><path d="M30 26 Q44 12 64 22 Q56 28 46 26 Q38 26 30 30Z" fill="#7A5A3A" ${S(2)}/><path d="M40 36 Q50 34 60 36" fill="none" stroke="#7A5A3A" stroke-width="3"/>${eye(50, 32, 4.5)}${beak}</g>${extra}</svg>`;
+  }
+  return { draw: (k) => (A[k] ? A[k]() : ""), keys: Object.keys(A), kooka };
+})();
+
+/* Calc Games shared core. Inlined into every game at build time. */
+const G = (() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const h = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const minus = (s) => String(s).replace(/^-/, "−").replace(/e-/, "e−");
+  // fmt: trimmed decimals, proper minus sign. fix: fixed decimals.
+  const fmt = (v, d = 2) => { if (!isFinite(v)) return "—"; const r = +(+v).toFixed(d); return minus(Object.is(r, -0) ? 0 : r); };
+  const fix = (v, d = 1) => { if (!isFinite(v)) return "—"; let s = (+v).toFixed(d); if (/^-0\.?0*$/.test(s)) s = s.slice(1); return minus(s); };
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const near = (a, b, tol) => Math.abs(a - b) <= tol;
+
+  // Safe numeric parser: numbers, + - * / ^ ( ), fractions, pi, e, sqrt, ln, exp.
+  function parseNum(s) {
+    if (s == null) return NaN;
+    let t = String(s).trim().toLowerCase().replace(/[−–]/g, "-").replace(/×/g, "*").replace(/÷/g, "/").replace(/,/g, "").replace(/\s+/g, "");
+    t = t.replace(/[a-z%°$]+$/i, (m) => (/^(pi|e)$/.test(m) ? m : "")); // strip trailing units
+    if (!t) return NaN;
+    if (!/^[0-9+\-*/().^a-z]*$/.test(t)) return NaN;
+    const words = t.match(/[a-z]+/g) || [];
+    if (words.some((w) => !["pi", "e", "sqrt", "ln", "exp", "log"].includes(w))) return NaN;
+    t = t.replace(/(\d)(pi|e|sqrt|ln|exp|log|\()/g, "$1*$2").replace(/\)(\d|\()/g, ")*$1")
+      .replace(/\^/g, "**").replace(/\bpi\b/g, "Math.PI").replace(/sqrt/g, "Math.sqrt").replace(/\bln\b/g, "Math.log")
+      .replace(/\blog\b/g, "Math.log10").replace(/\bexp\b/g, "Math.exp").replace(/(^|[^a-z.])e(?![a-z])/g, "$1Math.E");
+    try { const v = Function('"use strict";return (' + t + ")")(); return typeof v === "number" ? v : NaN; } catch (e) { return NaN; }
+  }
+
+  // ---------------- Plot ----------------
+  function niceStep(span, n = 6) {
+    const raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw))), m = raw / p;
+    return (m < 1.5 ? 1 : m < 3 ? 2 : m < 7 ? 5 : 10) * p;
+  }
+  let plotId = 0;
+  function plot(o) {
+    const W = o.w || 560, H = o.h || 320;
+    const p = Object.assign({ l: 56, r: 18, t: 16, b: 46 }, o.pad || {});
+    const [x0, x1] = o.x, [y0, y1] = o.y;
+    const X = (v) => p.l + ((v - x0) / (x1 - x0)) * (W - p.l - p.r);
+    const Y = (v) => H - p.b - ((v - y0) / (y1 - y0)) * (H - p.t - p.b);
+    const under = [], data = [], over = [];
+    const id = "clip" + ++plotId;
+    const st = (s, def = {}) => {
+      const q = Object.assign({}, def, s);
+      return `stroke="${q.color || "none"}" stroke-width="${q.width ?? 2}" fill="${q.fill || "none"}"${q.op != null ? ` fill-opacity="${q.op}"` : ""}${q.sop != null ? ` stroke-opacity="${q.sop}"` : ""}${q.dash ? ` stroke-dasharray="${q.dash}"` : ""} stroke-linecap="round" stroke-linejoin="round"`;
+    };
+    const P = {
+      X, Y, W, H, x0, x1, y0, y1, pad: p,
+      axes(a = {}) {
+        const xs = a.xstep || niceStep(x1 - x0), ys = a.ystep || niceStep(y1 - y0);
+        const fx = a.xfmt || ((v) => fmt(v, 3)), fy = a.yfmt || ((v) => fmt(v, 3));
+        for (let v = Math.ceil(x0 / xs - 1e-9) * xs; v <= x1 + 1e-9; v += xs) {
+          const zero = Math.abs(v) < xs * 1e-6;
+          if (a.grid !== false) under.push(`<line x1="${X(v)}" x2="${X(v)}" y1="${p.t}" y2="${H - p.b}" stroke="${zero ? "#8E9AAF" : "#E6ECDD"}"/>`);
+          over.push(`<text x="${X(v)}" y="${H - p.b + 17}" font-size="12" text-anchor="middle" fill="#46506B">${fx(v)}</text>`);
+        }
+        for (let v = Math.ceil(y0 / ys - 1e-9) * ys; v <= y1 + 1e-9; v += ys) {
+          const zero = Math.abs(v) < ys * 1e-6;
+          if (a.grid !== false) under.push(`<line x1="${p.l}" x2="${W - p.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${zero ? "#8E9AAF" : "#E6ECDD"}" stroke-width="${zero ? 1.5 : 1}"/>`);
+          over.push(`<text x="${p.l - 7}" y="${Y(v) + 4}" font-size="12" text-anchor="end" fill="#46506B">${fy(v)}</text>`);
+        }
+        under.push(`<rect x="${p.l}" y="${p.t}" width="${W - p.l - p.r}" height="${H - p.t - p.b}" fill="none" stroke="#C9D3BF"/>`);
+        if (o.xl) over.push(`<text x="${(p.l + W - p.r) / 2}" y="${H - 8}" font-size="13" text-anchor="middle" fill="#46506B">${esc(o.xl)}</text>`);
+        if (o.yl) over.push(`<text transform="translate(14 ${(p.t + H - p.b) / 2}) rotate(-90)" font-size="13" text-anchor="middle" fill="#46506B">${esc(o.yl)}</text>`);
+        return P;
+      },
+      path(pts, s = {}) {
+        let d = "", pen = false;
+        pts.forEach(([x, y]) => {
+          if (!isFinite(y) || !isFinite(x)) { pen = false; return; }
+          const yy = clamp(Y(y), -2000, 4000);
+          d += (pen ? "L" : "M") + X(x).toFixed(1) + " " + yy.toFixed(1); pen = true;
+        });
+        (s.top ? over : data).push(`<path d="${d}" ${st(s, { color: "#0B7A75", width: 3 })}/>`);
+        return P;
+      },
+      fn(f, s = {}) {
+        const a = s.from ?? x0, b = s.to ?? x1, n = s.n || 400, pts = [];
+        let prev = null;
+        for (let i = 0; i <= n; i++) {
+          const x = a + ((b - a) * i) / n; let y = f(x);
+          if (prev != null && isFinite(y) && isFinite(prev) && Math.abs(y - prev) > (s.jump || 1e9)) pts.push([x, NaN]);
+          pts.push([x, y]); prev = y;
+        }
+        return P.path(pts, s);
+      },
+      area(f, a, b, s = {}) {
+        const n = s.n || 200, base = s.base || (() => 0), top = [], bot = [];
+        for (let i = 0; i <= n; i++) { const x = a + ((b - a) * i) / n; top.push(`${X(x).toFixed(1)},${Y(f(x)).toFixed(1)}`); bot.push(`${X(x).toFixed(1)},${Y(base(x)).toFixed(1)}`); }
+        if (s.split) { // colour positive and negative parts separately
+          const pos = (x) => Math.max(f(x), 0), neg = (x) => Math.min(f(x), 0);
+          P.area(pos, a, b, { fill: s.fill || "#2F7D3A", op: s.op ?? 0.35, n });
+          return P.area(neg, a, b, { fill: s.negFill || "#C0392B", op: s.op ?? 0.35, n });
+        }
+        under.push(`<polygon points="${top.concat(bot.reverse()).join(" ")}" fill="${s.fill || "#2F7D3A"}" fill-opacity="${s.op ?? 0.3}" stroke="none" clip-path="url(#${id})"/>`);
+        return P;
+      },
+      poly(pts, s = {}) { data.push(`<polygon points="${pts.map(([x, y]) => X(x).toFixed(1) + "," + Y(y).toFixed(1)).join(" ")}" ${st(s, { fill: "#3A6EA5", op: 0.3, width: 1, color: "#3A6EA5" })}/>`); return P; },
+      rect(xa, ya, xb, yb, s = {}) {
+        const L = Math.min(X(xa), X(xb)), T = Math.min(Y(ya), Y(yb));
+        data.push(`<rect x="${L}" y="${T}" width="${Math.abs(X(xb) - X(xa))}" height="${Math.abs(Y(yb) - Y(ya))}" ${st(s, { fill: "#E2B10F", op: 0.45, color: "#8C6A00", width: 1.2 })}/>`); return P;
+      },
+      seg(xa, ya, xb, yb, s = {}) { (s.top ? over : data).push(`<line x1="${X(xa)}" y1="${Y(ya)}" x2="${X(xb)}" y2="${Y(yb)}" ${st(s, { color: "#1B2440", width: 2 })}/>`); return P; },
+      vline(x, s = {}) { return P.seg(x, y0, x, y1, Object.assign({ color: "#7A8399", width: 1.5, dash: "5 5" }, s)); },
+      hline(y, s = {}) { return P.seg(x0, y, x1, y, Object.assign({ color: "#7A8399", width: 1.5, dash: "5 5" }, s)); },
+      dot(x, y, s = {}) { over.push(`<circle cx="${X(x)}" cy="${Y(y)}" r="${s.r || 6}" fill="${s.fill || "#fff"}" stroke="${s.color || "#1B2440"}" stroke-width="${s.width ?? 2.5}"><title>${esc(s.title || "")}</title></circle>`); return P; },
+      text(x, y, t, s = {}) { over.push(`<text x="${X(x) + (s.dx || 0)}" y="${Y(y) + (s.dy || 0)}" font-size="${s.size || 13}" font-weight="${s.bold ? 700 : 400}" text-anchor="${s.anchor || "middle"}" fill="${s.color || "#1B2440"}">${esc(t)}</text>`); return P; },
+      arrow(xa, ya, xb, yb, s = {}) {
+        const ax = X(xa), ay = Y(ya), bx = X(xb), by = Y(yb), a = Math.atan2(by - ay, bx - ax), k = s.head || 8, c = s.color || "#1B2440";
+        over.push(`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${c}" stroke-width="${s.width || 2}"/><polygon points="${bx},${by} ${bx - k * Math.cos(a - 0.45)},${by - k * Math.sin(a - 0.45)} ${bx - k * Math.cos(a + 0.45)},${by - k * Math.sin(a + 0.45)}" fill="${c}"/>`);
+        return P;
+      },
+      raw(svg, layer = "over") { ({ under, data, over })[layer].push(svg); return P; },
+      toString() {
+        return `<defs><clipPath id="${id}"><rect x="${p.l}" y="${p.t}" width="${W - p.l - p.r}" height="${H - p.t - p.b}"/></clipPath></defs>${under.join("")}<g clip-path="url(#${id})">${data.join("")}</g>${over.join("")}`;
+      },
+      into(svgEl) { svgEl.setAttribute("viewBox", `0 0 ${W} ${H}`); svgEl.innerHTML = P.toString(); return P; },
+      // convert a pointer event on svgEl to data coordinates
+      toData(svgEl, e) { const pt = svgEl.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY; const q = pt.matrixTransform(svgEl.getScreenCTM().inverse()); return [x0 + ((q.x - p.l) / (W - p.l - p.r)) * (x1 - x0), y0 + ((H - p.b - q.y) / (H - p.t - p.b)) * (y1 - y0)]; },
+    };
+    return P;
+  }
+  const svg = (label, cls = "plot") => `<svg class="${cls}" role="img" aria-label="${esc(label)}"></svg>`;
+
+  // ---------------- Inputs ----------------
+  let uid = 0;
+  function slider(parent, o) {
+    const id = "s" + ++uid;
+    const el = h(`<div><label for="${id}" class="rowlab"><span>${o.left || ""}</span><b>${o.label}: <span class="sv"></span></b><span>${o.right || ""}</span></label>
+      <input class="slider" id="${id}" type="range" min="${o.min}" max="${o.max}" step="${o.step || 0.01}" value="${o.value}"></div>`);
+    const inp = el.querySelector("input"), out = el.querySelector(".sv");
+    const show = () => { out.textContent = (o.fmt || ((v) => fmt(v, 2)))(+inp.value); };
+    inp.addEventListener("input", () => { show(); o.oninput && o.oninput(+inp.value); });
+    show(); parent.appendChild(el);
+    return { el, get value() { return +inp.value; }, set value(v) { inp.value = v; show(); }, input: inp };
+  }
+
+  // Numeric question. traps: [[value, message], ...] checked when the answer is wrong.
+  function numQ(parent, o, onRight) {
+    const id = "n" + ++uid;
+    const el = h(`<div class="q"><div class="prompt"><label for="${id}">${o.q}</label></div>
+      <div class="field"><input id="${id}" type="text" inputmode="decimal" autocomplete="off" spellcheck="false"><span class="unit">${o.unit || ""}</span><button class="btn sm">Check</button></div>
+      <div class="fb" aria-live="polite"></div></div>`);
+    const inp = el.querySelector("input"), btn = el.querySelector("button"), fb = el.querySelector(".fb");
+    let tries = 0, done = false;
+    const ans = () => (typeof o.ans === "function" ? o.ans() : o.ans);
+    el._ans = ans;
+    const tolOf = (v) => (o.tol != null ? o.tol : Math.max(Math.abs(v) * (o.rel ?? 0.02), o.abs ?? 0.01));
+    const finish = (msg) => {
+      done = true; inp.disabled = true; btn.disabled = true; el.classList.add("solved");
+      fb.className = "fb ok"; fb.innerHTML = ART.kooka("laugh", 54) + msg + (o.explain ? `<span class="ex">${o.explain}</span>` : "");
+      onRight && onRight();
+    };
+    btn.onclick = () => {
+      if (done) return;
+      const v = parseNum(inp.value), a = ans();
+      if (!isFinite(v)) { fb.className = "fb hint"; fb.textContent = "Type a number (fractions like 3/4 and things like 2^3 or e^2 are fine)."; return; }
+      if (near(v, a, tolOf(a))) return finish("<mark>Correct.</mark>");
+      tries++;
+      const trap = (o.traps || []).find(([t]) => isFinite(t) && near(v, t, tolOf(t)) && !near(t, a, tolOf(a)));
+      fb.className = "fb no";
+      fb.innerHTML = ART.kooka("hmm", 48) + (trap ? trap[1] : tries >= 2 && o.hint ? `Not yet. Hint: ${o.hint}` : "Not yet. Check your working and try again.");
+      if (tries >= 4 && !el.querySelector(".reveal")) {
+        const r = h(`<button class="btn ghost sm reveal" style="margin-top:6px">Show the answer</button>`);
+        r.onclick = () => { r.remove(); inp.value = fmt(a, 4); finish(`The answer is ${fmt(a, 4)}${o.unit ? " " + o.unit : ""}.`); };
+        el.appendChild(r);
+      }
+    };
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") btn.click(); });
+    parent.appendChild(el);
+    return el;
+  }
+
+  // Multiple choice. opts: [{t, ok, why}]
+  function mcQ(parent, o, onRight) {
+    const el = h(`<div class="q"><div class="prompt">${o.q}</div><div class="chips" role="group"></div><div class="fb" aria-live="polite"></div></div>`);
+    const box = el.querySelector(".chips"), fb = el.querySelector(".fb");
+    const opts = o.shuffle === false ? o.opts : shuffle(o.opts.slice());
+    let done = false;
+    opts.forEach((op) => {
+      const b = h(`<button class="chip">${op.t}</button>`); b._ok = !!op.ok;
+      b.onclick = () => {
+        if (done) return;
+        if (op.ok) {
+          done = true; b.classList.add("right"); el.classList.add("solved");
+          box.querySelectorAll("button").forEach((x) => (x.disabled = true));
+          fb.className = "fb ok"; fb.innerHTML = ART.kooka("laugh", 54) + "<mark>Correct.</mark>" + (op.why || o.explain ? `<span class="ex">${op.why || o.explain}</span>` : "");
+          onRight && onRight();
+        } else { b.classList.add("wrong"); b.disabled = true; fb.className = "fb no"; fb.innerHTML = ART.kooka("hmm", 48) + (op.why || "Not that one."); }
+      };
+      box.appendChild(b);
+    });
+    parent.appendChild(el);
+    return el;
+  }
+
+  // Graph-matching: tiles [{plot: P (from G.plot), label, ok, why}]
+  function tileQ(parent, o, onRight) {
+    const el = h(`<div class="q"><div class="prompt">${o.q}</div><div class="tiles" role="group"></div><div class="fb" aria-live="polite"></div></div>`);
+    const box = el.querySelector(".tiles"), fb = el.querySelector(".fb");
+    let done = false;
+    (o.shuffle === false ? o.tiles : shuffle(o.tiles.slice())).forEach((t) => {
+      const b = h(`<button class="tile" aria-label="${esc(t.label || "graph")}"><svg viewBox="0 0 ${t.plot.W} ${t.plot.H}" class="plot">${t.plot}</svg>${t.label && !o.hideLabels ? `<div class="small" style="text-align:center">${t.label}</div>` : ""}</button>`);
+      b._ok = !!t.ok;
+      b.onclick = () => {
+        if (done) return;
+        if (t.ok) { done = true; b.classList.add("right"); el.classList.add("solved"); box.querySelectorAll("button").forEach((x) => (x.disabled = true)); fb.className = "fb ok"; fb.innerHTML = ART.kooka("laugh", 54) + "<mark>Correct.</mark>" + (t.why || o.explain ? `<span class="ex">${t.why || o.explain}</span>` : ""); onRight && onRight(); }
+        else { b.classList.add("wrong"); b.disabled = true; fb.className = "fb no"; fb.innerHTML = ART.kooka("hmm", 48) + (t.why || "Not that one."); }
+      };
+      box.appendChild(b);
+    });
+    parent.appendChild(el);
+    return el;
+  }
+  // Prediction: no right answer recorded until reveal; returns chosen index via cb.
+  function predict(parent, o, cb) {
+    const el = h(`<div class="q"><div class="prompt">${o.q}</div><div class="chips" role="group"></div><div class="fb" aria-live="polite"></div></div>`);
+    const box = el.querySelector(".chips");
+    o.opts.forEach((t, i) => {
+      const b = h(`<button class="chip" aria-pressed="false">${t}</button>`);
+      b.onclick = () => { box.querySelectorAll("button").forEach((x) => { x.setAttribute("aria-pressed", "false"); x.disabled = true; }); b.setAttribute("aria-pressed", "true"); el.querySelector(".fb").innerHTML = `<span class="small">Prediction locked in. ${o.after || "Now test it."}</span>`; cb && cb(i); };
+      box.appendChild(b);
+    });
+    parent.appendChild(el);
+    return el;
+  }
+  function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  // ---------------- Game shell ----------------
+  function start(game) {
+    const key = "calcgames:" + game.key;
+    let saved = 0; try { saved = +(localStorage.getItem(key) || 0); } catch (e) {}
+    let reached = clamp(saved, 0, game.rounds.length - 1), cur = reached;
+    document.title = game.title;
+    document.body.innerHTML = `
+      <header><div class="wrap"><div><a href="../index.html" class="back">Back to Calc Games</a><h1>${game.title}</h1></div>
+        <ol class="rounds" id="tabs" aria-label="Rounds"></ol></div></header>
+      <main class="wrap"><div id="stage"></div></main>`;
+    const save = () => { try { localStorage.setItem(key, String(reached)); } catch (e) {} };
+    function tabs() {
+      const t = $("tabs"); t.innerHTML = "";
+      game.rounds.forEach((r, i) => {
+        const li = h(`<li class="${i === cur ? "on" : i < reached || i < cur ? "done" : ""}"><button ${i > reached ? "disabled" : ""}>${i + 1} ${r.name}</button></li>`);
+        if (i === cur) li.querySelector("button").setAttribute("aria-current", "step");
+        li.querySelector("button").onclick = () => { if (i <= reached) go(i); };
+        t.appendChild(li);
+      });
+      const rs = h(`<li><button class="reset" title="Clear progress for the next group">Reset for next group</button></li>`);
+      rs.querySelector("button").onclick = () => { if (confirmReset()) { reached = 0; save(); go(0); } };
+      t.appendChild(rs);
+    }
+    let glossSeen = false;
+    function confirmReset() { return true; }
+    function go(i) {
+      cur = i; tabs();
+      const r = game.rounds[i], stage = $("stage");
+      const gl = game.glossary ? Object.entries(game.glossary) : [];
+      const glHtml = gl.length ? `<details class="gloss"${i === 0 && !glossSeen ? " open" : ""}><summary>Aussie words in this game</summary><dl>${gl.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl></details>` : "";
+      glossSeen = true;
+      stage.innerHTML = `<div class="intro${game.art ? " has-art" : ""}"><div class="intro-text"><h2>${r.title || r.name}</h2>${r.intro ? `<p>${r.intro}</p>` : ""}${glHtml}</div>${game.art ? `<figure class="hero">${ART.draw(game.art)}</figure>` : ""}</div><div id="body"></div>
+        <div class="next hidden" id="next"><span id="nextTxt"></span></div>`;
+      let need = 0, got = 0, fired = false;
+      const doneRound = () => {
+        if (fired) return; fired = true;
+        if (i + 1 > reached && i + 1 < game.rounds.length) { reached = i + 1; save(); tabs(); }
+        const nx = $("next"); nx.classList.remove("hidden");
+        if (i + 1 < game.rounds.length) {
+          $("nextTxt").innerHTML = ART.kooka("cheer", 64) + `<b>Round done.</b>`;
+          const b = h(`<button class="btn">Next round: ${game.rounds[i + 1].name}</button>`);
+          b.onclick = () => { go(i + 1); window.scrollTo({ top: 0, behavior: "smooth" }); };
+          nx.appendChild(b);
+        } else {
+          $("nextTxt").innerHTML = ART.kooka("cheer", 72) + `<b>${game.finish || "All rounds complete. Nice work."}</b>`;
+          const b = h(`<button class="btn ghost">Play again from Round 1</button>`);
+          b.onclick = () => { reached = 0; save(); go(0); window.scrollTo({ top: 0 }); };
+          nx.appendChild(b);
+        }
+      };
+      const chk = () => { if (need > 0 && got >= need) doneRound(); };
+      const tick = (f) => () => { got++; f && f(); chk(); };
+      const api = {
+        num: (parent, o, f) => { need++; return numQ(parent, o, tick(f)); },
+        mc: (parent, o, f) => { need++; return mcQ(parent, o, tick(f)); },
+        tile: (parent, o, f) => { need++; return tileQ(parent, o, tick(f)); },
+        need: () => { need++; let used = false; return () => { if (!used) { used = true; got++; chk(); } }; },
+        done: doneRound,
+      };
+      r.render($("body"), api);
+    }
+    tabs(); go(cur);
+  }
+
+  return { $, h, esc, fmt, fix, clamp, near, parseNum, plot, svg, slider, numQ, mcQ, tileQ, predict, shuffle, start };
+})();
+
+</script>
+<script>
+// @title The Koala Ledger
+// @desc Area between curves: births versus deaths in a koala population, net change versus total gap, and finding where curves cross. QSCI 292.
+(() => {
+  const { plot, svg, slider, fmt, fix, h } = G;
+  const b = () => 50; // koala births per year
+  const d = (t) => 20 + 0.3 * t * t; // deaths per year, rising with disease and habitat loss
+
+  G.start({
+    key: "koala-ledger",
+    art: "koala",
+    title: "The Koala Ledger",
+    glossary: { "Koala": "A tree-dwelling marsupial that eats eucalyptus leaves. Many populations are declining.", "Joey": "A baby koala (or kangaroo)." },
+    finish: "Ledger closed. Find where the curves cross, integrate top minus bottom on each piece, and keep track of whether you want the net or the total gap.",
+    rounds: [
+      {
+        name: "Births and deaths",
+        title: "Round 1: births against deaths",
+        intro: "A koala population in the Port Stephens area has about 50 joeys born per year. Deaths are rising: d(t) = 20 + 0.3t² koalas per year, t years from now. The area between the curves is the change in the population.",
+        render(el, api) {
+          const g = h(`<div class="grid"><div class="card">${svg("Birth and death rates with the gap shaded")}</div><div class="card stack" id="s"></div></div>`); el.appendChild(g);
+          const side = g.querySelector("#s");
+          const st = h(`<div class="stats"><div class="stat"><div class="k">Net change so far</div><div class="v" id="n"></div></div><div class="stat"><div class="k">Births − deaths now</div><div class="v" id="g"></div></div></div>`);
+          const sl = slider(side, { label: "Years from now", min: 0.5, max: 15, step: 0.25, value: 8, fmt: (v) => fix(v, 2), oninput: draw });
+          side.appendChild(st);
+          const net = (T) => 30 * T - 0.1 * T ** 3;
+          function draw() {
+            const T = sl.value, P = plot({ x: [0, 15], y: [0, 100], xl: "Years from now", yl: "Koalas per year" }).axes({ xstep: 1, ystep: 10 });
+            P.area((t) => Math.max(b(t), d(t)), 0, Math.min(T, 10), { base: d, fill: "#2F7D3A", op: 0.35 });
+            if (T > 10) P.area(d, 10, T, { base: b, fill: "#C0392B", op: 0.35 });
+            P.fn(b, { color: "#2F7D3A" }).fn(d, { color: "#C0392B" }).text(14.5, 54, "births", { anchor: "end", color: "#2F7D3A", bold: true }).text(13.5, 85, "deaths", { anchor: "end", color: "#C0392B", bold: true });
+            P.into(g.querySelector("svg"));
+            st.querySelector("#n").textContent = (net(T) >= 0 ? "+" : "") + fix(net(T), 1) + " koalas";
+            st.querySelector("#g").textContent = fix(b(T) - d(T), 1) + " /yr";
+          }
+          draw();
+          const q = h(`<div class="card"></div>`); el.appendChild(q);
+          api.num(q, { q: "In how many years do deaths catch up with births?", ans: 10, abs: 0.01, unit: "years", traps: [[-10, "Time can't be negative here."], [100, "0.3t² = 30, so t² = 100."]] }, () =>
+            api.num(q, { q: "How many koalas does the population gain over those first 10 years? ∫₀¹⁰ (b − d) dt", ans: 200, unit: "koalas", traps: [[500, "That's total births. Subtract the deaths."], [300, "That's ∫ of 30 alone. Subtract ∫ 0.3t² = 100."]] }, () =>
+              api.num(q, { q: "And over years 10 to 15, how many does it lose? (Give a positive number.)", ans: 87.5, unit: "koalas", traps: [[-87.5, "Right size, but the question asks for a positive number lost."]], hint: "∫₁₀¹⁵ (d − b) dt: deaths are on top now." }, () =>
+                api.mc(q, { q: "Over the full 15 years, what's the net change, and what's the total area between the curves?", opts: [{ t: "Net +112.5 koalas; total area 287.5", ok: true, why: "Net: 200 − 87.5. Area: 200 + 87.5. Area between curves always counts both pieces as positive." }, { t: "Both 112.5", why: "Net cancels the two pieces; area adds them." }, { t: "Net 287.5; area 112.5", why: "The other way round." }] }))));
+        },
+      },
+      {
+        name: "Top minus bottom",
+        title: "Round 2: top minus bottom",
+        intro: "The recipe: find the crossings, then on each piece integrate (top curve − bottom curve).",
+        render(el, api) {
+          const g = h(`<div class="card">${svg("y = x and y = x squared between 0 and 1")}</div>`); el.appendChild(g);
+          const P = plot({ h: 260, x: [-0.2, 1.4], y: [-0.2, 1.6] }).axes({ xstep: 0.2, ystep: 0.2 });
+          P.area((x) => x, 0, 1, { base: (x) => x * x }).fn((x) => x, { color: "#1B2440" }).fn((x) => x * x, { color: "#0B7A75" }).text(1.25, 1.35, "y = x", { bold: true }).text(1.1, 1.45, "y = x²", { bold: true, color: "#0B7A75", anchor: "end" });
+          P.into(g.querySelector("svg"));
+          const q = h(`<div class="card"></div>`); el.appendChild(q);
+          api.mc(q, { q: "On [0, 1], which curve is on top?", opts: [{ t: "y = x", ok: true, why: "At x = 0.5: 0.5 beats 0.25." }, { t: "y = x²", why: "Test x = 0.5." }] }, () =>
+            api.num(q, { q: "Area between y = x and y = x² on [0, 1]?", ans: 1 / 6, rel: 0.01, traps: [[-1 / 6, "Top minus bottom: x − x²."], [1 / 2, "That's just ∫x. Subtract ∫x²."]] }, () =>
+              api.num(q, { q: "y = 4 − x² and y = x + 2 cross at x = −2 and x = 1. Area between them?", ans: 4.5, rel: 0.005, traps: [[-4.5, "Top minus bottom: (4 − x²) − (x + 2) = 2 − x − x²."]], hint: "∫₋₂¹ (2 − x − x²) dx." })));
+        },
+      },
+      {
+        name: "Habitat corridor",
+        title: "Round 3: when the curves swap",
+        intro: "Restored habitat adds births: b(t) = 50 + 2t. Deaths are still d(t) = 20 + 0.3t².",
+        render(el, api) {
+          const q = h(`<div class="card"></div>`); el.appendChild(q);
+          const T = (2 + Math.sqrt(4 + 36)) / 0.6;
+          api.num(q, { q: "When do deaths catch up now? (Solve 0.3t² − 2t − 30 = 0, positive root.)", ans: T, rel: 0.005, unit: "years", traps: [[10, "That was without the extra births."]], hint: "t = [2 + √(4 + 36)] / 0.6." }, () =>
+            api.mc(q, { q: "Does the habitat work buy more time or more koalas, or both?", opts: [{ t: "Both: the crossing moves later and the green area gets bigger", ok: true, why: `Crossing at about ${fix(T, 1)} years instead of 10, with a larger gain before it.` }, { t: "Only more time", why: "Higher births also widen the gap at every year." }, { t: "Neither: deaths still win eventually", why: "They do eventually, but later, and after a bigger gain." }] }));
+        },
+      },
+    ],
+  });
+})();
+
+</script>
+</body>
+</html>
